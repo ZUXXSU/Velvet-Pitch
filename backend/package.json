@@ -100,7 +100,7 @@
     "@swc-node/register": "^1.10.10",
     "@swc/core": "^1.13.0",
     "@testcontainers/postgresql": "^11.5.0",
-    "@testcontainers/redis": "^11.5.0",
+    "@testcontainers/redis": "^12.2.2",
     "@types/node": "^24.0.0",
     "@types/nodemailer": "^6.4.17",
     "@types/pg": "^8.15.4",
