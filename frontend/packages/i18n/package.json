@@ -10,7 +10,7 @@
     "./messages/hi.json": "./messages/hi.json"
   },
   "dependencies": {
-    "next-intl": "4.16.1"
+    "next-intl": "4.16.2"
   },
   "peerDependencies": {
     "react": "19.3.1"
