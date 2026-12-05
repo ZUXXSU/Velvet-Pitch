@@ -12,7 +12,7 @@
     "./tailwind/preset.css": "./tailwind/preset.css"
   },
   "dependencies": {
-    "@eslint/js": "9.39.1",
+    "@eslint/js": "10.0.1",
     "eslint-config-next": "16.4.6",
     "eslint-plugin-react-hooks": "7.0.1",
     "typescript-eslint": "8.48.0",
