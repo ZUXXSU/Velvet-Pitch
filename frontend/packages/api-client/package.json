@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@velvet/config": "workspace:*",
-    "@types/react": "^19.2.0",
+    "@types/react": "^19.3.3",
     "eslint": "9.39.1",
     "jsdom": "^31.0.1",
     "react": "19.3.1",
