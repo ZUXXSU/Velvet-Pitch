@@ -101,7 +101,7 @@
     "@swc/core": "^1.13.0",
     "@testcontainers/postgresql": "^11.5.0",
     "@testcontainers/redis": "^11.5.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "@types/nodemailer": "^6.4.17",
     "@types/pg": "^8.15.4",
     "@types/supertest": "^6.0.3",
