@@ -1,0 +1,118 @@
+[
+  {
+    "id": "happy-path",
+    "label": "Happy path",
+    "description": "Clear every scenario so all providers answer normally",
+    "clearFirst": true,
+    "steps": []
+  },
+  {
+    "id": "whatsapp-fallback",
+    "label": "WhatsApp → SMS fallback",
+    "description": "Every number is reported as not on WhatsApp, so OTP delivery must fall back to SMS",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "messaging", "scenario": { "id": "wa_not_on_whatsapp" } }
+    ]
+  },
+  {
+    "id": "otp-trouble",
+    "label": "OTP trouble",
+    "description": "Slow SMS gateway with dropped delivery receipts and expired OTPs",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "messaging", "scenario": { "id": "latency_ms", "params": { "ms": 4000 } } },
+      { "emulator": "messaging", "scenario": { "id": "drop_dlr" } },
+      { "emulator": "messaging", "scenario": { "id": "otp_expired" } }
+    ]
+  },
+  {
+    "id": "dlt-mismatch",
+    "label": "DLT template mismatch",
+    "description": "SMS rejected for a DLT template mismatch",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "messaging", "scenario": { "id": "dlt_template_mismatch" } }
+    ]
+  },
+  {
+    "id": "email-bounce",
+    "label": "Email bounce",
+    "description": "Resend shim reports bounces for every email",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "messaging", "scenario": { "id": "email_bounce" } }
+    ]
+  },
+  {
+    "id": "push-outage",
+    "label": "FCM outage",
+    "description": "FCM answers 503 for every send",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "push", "scenario": { "id": "unavailable" } }
+    ]
+  },
+  {
+    "id": "push-quota",
+    "label": "FCM quota exceeded",
+    "description": "FCM answers 429 with Retry-After",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "push", "scenario": { "id": "rate_limited", "params": { "retryAfter": 30 } } }
+    ]
+  },
+  {
+    "id": "payments-down",
+    "label": "Payment gateway down",
+    "description": "Razorpay and Cashfree answer 503",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "payments", "scenario": { "id": "unavailable" } }
+    ]
+  },
+  {
+    "id": "social-rate-limited",
+    "label": "Social APIs rate limited",
+    "description": "Instagram, Facebook and YouTube answer with their rate-limit errors",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "social", "scenario": { "id": "rate_limited" } }
+    ]
+  },
+  {
+    "id": "kyc-down",
+    "label": "KYC vendor down",
+    "description": "Signzy and IDfy answer 503",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "kyc", "scenario": { "id": "unavailable" } }
+    ]
+  },
+  {
+    "id": "slow-everything",
+    "label": "Slow network",
+    "description": "Two seconds of latency on every emulator",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "payments", "scenario": { "id": "latency_ms", "params": { "ms": 2000 } } },
+      { "emulator": "social", "scenario": { "id": "latency_ms", "params": { "ms": 2000 } } },
+      { "emulator": "messaging", "scenario": { "id": "latency_ms", "params": { "ms": 2000 } } },
+      { "emulator": "push", "scenario": { "id": "latency_ms", "params": { "ms": 2000 } } },
+      { "emulator": "kyc", "scenario": { "id": "latency_ms", "params": { "ms": 2000 } } }
+    ]
+  },
+  {
+    "id": "bad-credentials",
+    "label": "Bad credentials",
+    "description": "Every provider rejects the configured keys",
+    "clearFirst": true,
+    "steps": [
+      { "emulator": "payments", "scenario": { "id": "auth_invalid" } },
+      { "emulator": "social", "scenario": { "id": "auth_invalid" } },
+      { "emulator": "messaging", "scenario": { "id": "auth_invalid" } },
+      { "emulator": "push", "scenario": { "id": "auth_invalid" } },
+      { "emulator": "kyc", "scenario": { "id": "auth_invalid" } }
+    ]
+  }
+]

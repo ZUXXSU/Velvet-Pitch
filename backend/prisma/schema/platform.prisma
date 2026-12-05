@@ -1,0 +1,17 @@
+model ClientError {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  platform    String
+  message     String
+  stack       String?
+  url         String?
+  release     String?
+  fingerprint String
+  userId      String?  @map("user_id") @db.Uuid
+  context     Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([platform, createdAt])
+  @@index([fingerprint])
+  @@map("client_errors")
+}

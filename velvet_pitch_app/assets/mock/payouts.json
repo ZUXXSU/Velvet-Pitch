@@ -1,0 +1,13 @@
+{
+  "summary": {"lifetimeEarnings": 486000, "pending": 53100, "thisMonth": 68840, "avgCycleDays": 22},
+  "upcoming": [
+    {"id": "po_01", "campaign": "Kaya x Wedding Season", "amount": 38000, "expectedAt": "2026-09-14", "status": "processing"},
+    {"id": "po_02", "campaign": "Zephyr Zero — Unboxing", "amount": 45000, "expectedAt": "2026-09-22", "status": "queued"}
+  ],
+  "history": [
+    {"id": "po_h1", "campaign": "Little Sprout — Toddler Moms", "amount": 3500, "paidAt": "2026-07-25", "utr": "UTR7788123456", "status": "paid"},
+    {"id": "po_h2", "campaign": "Umami — Bowl of the Week", "amount": 1500, "paidAt": "2026-09-03", "utr": "UTR7788234567", "status": "paid"},
+    {"id": "po_h3", "campaign": "PulseFit — 30-day Challenge", "amount": 15000, "paidAt": "2026-08-14", "utr": "UTR7788345678", "status": "paid"},
+    {"id": "po_h4", "campaign": "Nomad Threads — Spring Drop", "amount": 8500, "paidAt": "2026-06-20", "utr": "UTR7788456789", "status": "paid"}
+  ]
+}

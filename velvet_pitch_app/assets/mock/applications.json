@@ -1,0 +1,54 @@
+{
+  "applications": [
+    {"id": "app_01", "campaignId": "cmp_01", "creatorId": "c_04", "status": "shortlisted", "appliedAt": "2026-08-21", "note": "Skin science focus fits my niche.", "creditCost": 40, "timeline": [
+      {"at": "2026-08-21", "event": "Applied"},
+      {"at": "2026-08-23", "event": "Under review"},
+      {"at": "2026-08-27", "event": "Shortlisted"}
+    ]},
+    {"id": "app_02", "campaignId": "cmp_02", "creatorId": "c_01", "status": "applied", "appliedAt": "2026-08-24", "note": "Menswear angle for autumn drop.", "creditCost": 25, "timeline": [
+      {"at": "2026-08-24", "event": "Applied"}
+    ]},
+    {"id": "app_03", "campaignId": "cmp_03", "creatorId": "c_11", "status": "live", "appliedAt": "2026-08-16", "liveLink": "https://youtube.com/watch?v=demo03", "creditCost": 50, "metrics": {"views": 82000, "likes": 6400, "comments": 320}, "timeline": [
+      {"at": "2026-08-16", "event": "Applied"},
+      {"at": "2026-08-18", "event": "Shortlisted"},
+      {"at": "2026-08-20", "event": "Content submitted"},
+      {"at": "2026-08-22", "event": "Live tracking on"}
+    ]},
+    {"id": "app_04", "campaignId": "cmp_04", "creatorId": "c_02", "status": "completed", "appliedAt": "2026-08-25", "liveLink": "https://instagram.com/p/demo04", "creditCost": 25, "metrics": {"views": 156000, "likes": 12400, "comments": 610}, "payoutStatus": "paid", "payoutAmount": 1500, "timeline": [
+      {"at": "2026-08-25", "event": "Applied"},
+      {"at": "2026-08-26", "event": "Shortlisted"},
+      {"at": "2026-08-28", "event": "Content submitted"},
+      {"at": "2026-09-02", "event": "Metrics collected"},
+      {"at": "2026-09-03", "event": "Payout released"}
+    ]},
+    {"id": "app_05", "campaignId": "cmp_05", "creatorId": "c_06", "status": "live", "appliedAt": "2026-08-12", "liveLink": "https://instagram.com/p/demo05", "creditCost": 35, "metrics": {"views": 42000, "likes": 3800, "comments": 210}, "timeline": [
+      {"at": "2026-08-12", "event": "Applied"},
+      {"at": "2026-08-14", "event": "Shortlisted"},
+      {"at": "2026-08-19", "event": "Content submitted"}
+    ]},
+    {"id": "app_06", "campaignId": "cmp_06", "creatorId": "c_05", "status": "rejected", "appliedAt": "2026-08-19", "reason": "Category mismatch with product tier.", "creditCost": 45, "timeline": [
+      {"at": "2026-08-19", "event": "Applied"},
+      {"at": "2026-08-21", "event": "Under review"},
+      {"at": "2026-08-24", "event": "Rejected"}
+    ]},
+    {"id": "app_07", "campaignId": "cmp_10", "creatorId": "c_12", "status": "shortlisted", "appliedAt": "2026-08-25", "creditCost": 30, "timeline": [
+      {"at": "2026-08-25", "event": "Applied"},
+      {"at": "2026-08-27", "event": "Shortlisted"}
+    ]},
+    {"id": "app_08", "campaignId": "cmp_04", "creatorId": "c_08", "status": "applied", "appliedAt": "2026-08-26", "creditCost": 25, "timeline": [
+      {"at": "2026-08-26", "event": "Applied"}
+    ]},
+    {"id": "app_09", "campaignId": "cmp_01", "creatorId": "c_04", "status": "live", "appliedAt": "2026-07-15", "liveLink": "https://instagram.com/p/demoprior", "creditCost": 40, "metrics": {"views": 240000, "likes": 20100, "comments": 980}, "timeline": [
+      {"at": "2026-07-15", "event": "Applied"},
+      {"at": "2026-07-17", "event": "Shortlisted"},
+      {"at": "2026-07-22", "event": "Content submitted"}
+    ]},
+    {"id": "app_10", "campaignId": "cmp_08", "creatorId": "c_10", "status": "completed", "appliedAt": "2026-07-05", "liveLink": "https://instagram.com/p/demo10", "creditCost": 25, "metrics": {"views": 71000, "likes": 6100, "comments": 340}, "payoutStatus": "paid", "payoutAmount": 3500, "timeline": [
+      {"at": "2026-07-05", "event": "Applied"},
+      {"at": "2026-07-07", "event": "Shortlisted"},
+      {"at": "2026-07-12", "event": "Content submitted"},
+      {"at": "2026-07-20", "event": "Metrics collected"},
+      {"at": "2026-07-25", "event": "Payout released"}
+    ]}
+  ]
+}

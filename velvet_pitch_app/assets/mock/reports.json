@@ -1,0 +1,21 @@
+{
+  "brandDashboard": {
+    "kpis": {"liveCampaigns": 4, "totalApplicants": 187, "activeCreators": 22, "totalReach": 2140000, "totalEngagement": 168400, "spendMtd": 320000},
+    "weeklyReach": [
+      {"day": "Mon", "value": 210000},
+      {"day": "Tue", "value": 245000},
+      {"day": "Wed", "value": 198000},
+      {"day": "Thu", "value": 322000},
+      {"day": "Fri", "value": 410000},
+      {"day": "Sat", "value": 380000},
+      {"day": "Sun", "value": 275000}
+    ]
+  },
+  "perCampaign": [
+    {"campaignId": "cmp_01", "reach": 620000, "engagement": 48200, "ctr": 3.4, "posts": 6, "cpe": 0.52},
+    {"campaignId": "cmp_02", "reach": 410000, "engagement": 31000, "ctr": 4.1, "posts": 9, "cpe": 0.0},
+    {"campaignId": "cmp_03", "reach": 82000, "engagement": 6400, "ctr": 2.9, "posts": 1, "cpe": 14.06},
+    {"campaignId": "cmp_04", "reach": 780000, "engagement": 61200, "ctr": 5.2, "posts": 14, "cpe": 0.0},
+    {"campaignId": "cmp_05", "reach": 260000, "engagement": 21600, "ctr": 4.6, "posts": 8, "cpe": 0.69}
+  ]
+}

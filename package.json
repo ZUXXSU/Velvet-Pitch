@@ -1,0 +1,36 @@
+{
+  "name": "velvet-pitch",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Velvet Pitch \u2014 managed influencer marketplace (India)",
+  "type": "module",
+  "packageManager": "pnpm@11.0.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "codegen": "turbo run codegen",
+    "db:migrate": "pnpm --filter @velvet/backend db:migrate",
+    "db:seed": "pnpm --filter @velvet/backend db:seed",
+    "db:generate": "pnpm --filter @velvet/backend db:generate",
+    "openapi": "pnpm --filter @velvet/backend openapi:emit",
+    "velvet": "pnpm --filter @velvet/velvet-cli exec tsx src/index.ts",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "plugin:up": "pnpm -C plugin up",
+    "plugin:down": "pnpm -C plugin down",
+    "build:web": "node tools/build-web.mjs",
+    "test:e2e": "turbo run test:e2e"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.0",
+    "typescript": "^6.0.0",
+    "prettier": "^3.6.0"
+  }
+}

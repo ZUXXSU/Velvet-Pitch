@@ -1,0 +1,22 @@
+{
+  "yourTop": [
+    {"tag": "#skincareindia", "posts": 12, "avgViews": 84000, "delta": 18.2},
+    {"tag": "#glowup", "posts": 21, "avgViews": 71000, "delta": 9.5},
+    {"tag": "#kbeauty", "posts": 8, "avgViews": 62000, "delta": -3.1},
+    {"tag": "#serumtalk", "posts": 6, "avgViews": 54000, "delta": 24.0},
+    {"tag": "#minimalskincare", "posts": 14, "avgViews": 48000, "delta": 5.2},
+    {"tag": "#dermtok", "posts": 4, "avgViews": 41000, "delta": 33.4}
+  ],
+  "competitors": [
+    {"tag": "#skinfluencer", "byCreator": "@dermaishaa", "avgViews": 118000},
+    {"tag": "#barrierrepair", "byCreator": "@simar.skinlab", "avgViews": 96000},
+    {"tag": "#activesskincare", "byCreator": "@rheaskincoach", "avgViews": 88000},
+    {"tag": "#retinolseason", "byCreator": "@nikitaglow", "avgViews": 74000},
+    {"tag": "#sunscreendaily", "byCreator": "@dermaishaa", "avgViews": 132000}
+  ],
+  "trending": [
+    {"tag": "#festiveglow", "growth": 214.0, "region": "IN"},
+    {"tag": "#weddingprep", "growth": 168.5, "region": "IN"},
+    {"tag": "#skincaresale", "growth": 92.1, "region": "IN"}
+  ]
+}

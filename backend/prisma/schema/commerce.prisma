@@ -1,0 +1,352 @@
+model LedgerAccount {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  ownerType String   @map("owner_type")
+  ownerId   String?  @map("owner_id") @db.Uuid
+  kind      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  entries LedgerEntry[]
+
+  @@unique([ownerType, ownerId, kind])
+  @@map("ledger_accounts")
+}
+
+model LedgerTransaction {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  kind           String
+  label          String
+  reference      String?
+  idempotencyKey String   @unique @map("idempotency_key")
+  subjectType    String?  @map("subject_type")
+  subjectId      String?  @map("subject_id") @db.Uuid
+  meta           Json     @default("{}")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  entries LedgerEntry[]
+
+  @@index([subjectType, subjectId, createdAt])
+  @@map("ledger_transactions")
+}
+
+model LedgerEntry {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  transactionId String   @map("transaction_id") @db.Uuid
+  accountId     String   @map("account_id") @db.Uuid
+  amount        Int
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  transaction LedgerTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  account     LedgerAccount     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([accountId, createdAt])
+  @@index([transactionId])
+  @@map("ledger_entries")
+}
+
+model GemLot {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  subjectType String   @map("subject_type")
+  subjectId   String   @map("subject_id") @db.Uuid
+  source      String
+  amount      Int
+  remaining   Int
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([subjectType, subjectId, expiresAt])
+  @@index([expiresAt, remaining])
+  @@map("gem_lots")
+}
+
+model GemPack {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  key             String    @unique
+  name            String
+  gems            Int
+  bonusPct        Int       @default(0) @map("bonus_pct")
+  pricePaise      Int       @map("price_paise")
+  salePricePaise  Int?      @map("sale_price_paise")
+  saleLabel       String?   @map("sale_label")
+  saleEndsAt      DateTime? @map("sale_ends_at")
+  audience        String    @default("all")
+  extras          Json?
+  appleProductId  String?   @map("apple_product_id")
+  googleProductId String?   @map("google_product_id")
+  active          Boolean   @default(true)
+  sort            Int       @default(0)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("gem_packs")
+}
+
+model Plan {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  key          String   @unique
+  audience     String
+  name         String
+  rank         Int
+  trialDays    Int      @default(0) @map("trial_days")
+  entitlements Json
+  active       Boolean  @default(true)
+  contactSales Boolean  @default(false) @map("contact_sales")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  prices PlanPrice[]
+
+  @@map("plans")
+}
+
+model PlanPrice {
+  id              String  @id @default(uuid(7)) @db.Uuid
+  planId          String  @map("plan_id") @db.Uuid
+  period          String
+  pricePaise      Int     @map("price_paise")
+  listPricePaise  Int     @map("list_price_paise")
+  appleProductId  String? @map("apple_product_id")
+  googleProductId String? @map("google_product_id")
+  active          Boolean @default(true)
+
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, period])
+  @@map("plan_prices")
+}
+
+model Subscription {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  subjectType        String    @map("subject_type")
+  subjectId          String    @map("subject_id") @db.Uuid
+  planKey            String    @map("plan_key")
+  period             String
+  status             String
+  channel            String    @default("web")
+  externalId         String?   @unique @map("external_id")
+  currentPeriodStart DateTime  @map("current_period_start")
+  currentPeriodEnd   DateTime  @map("current_period_end")
+  trialEndsAt        DateTime? @map("trial_ends_at")
+  cancelAtPeriodEnd  Boolean   @default(false) @map("cancel_at_period_end")
+  pausedUntil        DateTime? @map("paused_until")
+  graceEndsAt        DateTime? @map("grace_ends_at")
+  dunningStep        Int       @default(0) @map("dunning_step")
+  pendingPlanKey     String?   @map("pending_plan_key")
+  pendingPeriod      String?   @map("pending_period")
+  pricePaise         Int       @default(0) @map("price_paise")
+  canceledAt         DateTime? @map("canceled_at")
+  endedAt            DateTime? @map("ended_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([subjectType, subjectId, status])
+  @@index([status, currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+model StoreOrder {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  subjectType       String    @map("subject_type")
+  subjectId         String    @map("subject_id") @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  itemType          String    @map("item_type")
+  itemId            String    @map("item_id")
+  itemName          String    @map("item_name")
+  period            String?
+  channel           String
+  provider          String
+  providerOrderId   String?   @map("provider_order_id")
+  providerPaymentId String?   @map("provider_payment_id")
+  externalId        String?   @unique @map("external_id")
+  paymentSessionId  String?   @map("payment_session_id")
+  status            String    @default("created")
+  listPaise         Int       @map("list_paise")
+  discountPaise     Int       @default(0) @map("discount_paise")
+  couponPaise       Int       @default(0) @map("coupon_paise")
+  gstPaise          Int       @default(0) @map("gst_paise")
+  totalPaise        Int       @map("total_paise")
+  couponId          String?   @map("coupon_id") @db.Uuid
+  invoiceId         String?   @map("invoice_id") @db.Uuid
+  gemsCredited      Int       @default(0) @map("gems_credited")
+  meta              Json      @default("{}")
+  reminderAt        DateTime? @map("reminder_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  paidAt            DateTime? @map("paid_at")
+  refundedAt        DateTime? @map("refunded_at")
+
+  @@index([subjectType, subjectId, createdAt])
+  @@index([status, createdAt])
+  @@index([providerOrderId])
+  @@map("store_orders")
+}
+
+model Coupon {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  code              String    @unique
+  kind              String
+  value             Int
+  appliesTo         String[]  @default([]) @map("applies_to")
+  planKeys          String[]  @default([]) @map("plan_keys")
+  firstPurchaseOnly Boolean   @default(false) @map("first_purchase_only")
+  maxUses           Int?      @map("max_uses")
+  perUserLimit      Int       @default(1) @map("per_user_limit")
+  usedCount         Int       @default(0) @map("used_count")
+  startsAt          DateTime? @map("starts_at")
+  endsAt            DateTime? @map("ends_at")
+  active            Boolean   @default(true)
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  redemptions CouponRedemption[]
+
+  @@map("coupons")
+}
+
+model CouponRedemption {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  couponId    String   @map("coupon_id") @db.Uuid
+  subjectType String   @map("subject_type")
+  subjectId   String   @map("subject_id") @db.Uuid
+  orderId     String   @unique @map("order_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  coupon Coupon @relation(fields: [couponId], references: [id], onDelete: Restrict)
+
+  @@index([couponId, subjectType, subjectId])
+  @@map("coupon_redemptions")
+}
+
+model Offer {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  key        String    @unique
+  kind       String
+  title      String
+  body       String
+  audience   String    @default("all")
+  couponCode String?   @map("coupon_code")
+  packKey    String?   @map("pack_key")
+  planKey    String?   @map("plan_key")
+  startsAt   DateTime? @map("starts_at")
+  endsAt     DateTime? @map("ends_at")
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@map("offers")
+}
+
+model BoostProduct {
+  kind             String   @id
+  name             String
+  durations        Int[]    @default([])
+  pricing          String   @default("fixed")
+  gemsPerDay       Int      @map("gems_per_day")
+  minBidGemsPerDay Int?     @map("min_bid_gems_per_day")
+  slotsPerSegment  Int      @default(3) @map("slots_per_segment")
+  active           Boolean  @default(true)
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("boost_products")
+}
+
+model Boost {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  kind          String
+  targetType    String   @map("target_type")
+  targetId      String   @map("target_id") @db.Uuid
+  targetName    String   @map("target_name")
+  subjectType   String   @map("subject_type")
+  subjectId     String   @map("subject_id") @db.Uuid
+  createdById   String   @map("created_by_id") @db.Uuid
+  category      String?
+  city          String?
+  pricing       String   @default("fixed")
+  bidGemsPerDay Int?     @map("bid_gems_per_day")
+  gemsPaid      Int      @default(0) @map("gems_paid")
+  gemsRefunded  Int      @default(0) @map("gems_refunded")
+  gemsReleased  Int      @default(0) @map("gems_released")
+  source        String
+  status        String
+  startsAt      DateTime @map("starts_at")
+  endsAt        DateTime @map("ends_at")
+  impressions   Int      @default(0)
+  clicks        Int      @default(0)
+  conversions   Int      @default(0)
+  meta          Json     @default("{}")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  daily BoostDaily[]
+
+  @@index([kind, status, category, city])
+  @@index([subjectType, subjectId, createdAt])
+  @@index([targetType, targetId])
+  @@map("boosts")
+}
+
+model BoostDaily {
+  boostId     String   @map("boost_id") @db.Uuid
+  date        DateTime @db.Date
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  conversions Int      @default(0)
+
+  boost Boost @relation(fields: [boostId], references: [id], onDelete: Cascade)
+
+  @@id([boostId, date])
+  @@map("boost_daily")
+}
+
+model ReferralCode {
+  userId    String   @id @map("user_id") @db.Uuid
+  code      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("referral_codes")
+}
+
+model Referral {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  referrerId String    @map("referrer_id") @db.Uuid
+  refereeId  String    @unique @map("referee_id") @db.Uuid
+  status     String    @default("pending")
+  flagged    Boolean   @default(false)
+  rewardedAt DateTime? @map("rewarded_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([referrerId, status])
+  @@map("referrals")
+}
+
+model Streak {
+  userId    String    @id @map("user_id") @db.Uuid
+  current   Int       @default(0)
+  longest   Int       @default(0)
+  lastDay   DateTime? @map("last_day") @db.Date
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("streaks")
+}
+
+model UserAchievement {
+  userId      String    @map("user_id") @db.Uuid
+  key         String
+  completedAt DateTime? @map("completed_at")
+  claimedAt   DateTime? @map("claimed_at")
+
+  @@id([userId, key])
+  @@map("user_achievements")
+}
+
+model CreditPack {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  key             String   @unique
+  name            String
+  credits         Int
+  gemsPrice       Int      @map("gems_price")
+  pricePaise      Int      @map("price_paise")
+  appleProductId  String?  @map("apple_product_id")
+  googleProductId String?  @map("google_product_id")
+  active          Boolean  @default(true)
+  sort            Int      @default(0)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("credit_packs")
+}

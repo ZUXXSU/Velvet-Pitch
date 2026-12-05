@@ -1,0 +1,32 @@
+{
+  "name": "@velvet-plugin/root",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Velvet Pitch local third-party emulators: cloud, payments, social, messaging, push, KYC, gateway and the Velvet Pitch Local Console",
+  "type": "module",
+  "packageManager": "pnpm@11.0.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "up": "sh scripts/up.sh",
+    "up:full": "sh scripts/up.sh full",
+    "up:app": "sh scripts/up.sh --app",
+    "up:transparent": "sh scripts/up.sh full --app --transparent",
+    "down": "sh scripts/down.sh",
+    "reset": "sh scripts/reset.sh",
+    "doctor": "sh scripts/doctor.sh",
+    "gen-ca": "sh scripts/gen-ca.sh",
+    "env:docker": "sh scripts/gen-docker-env.sh",
+    "ca:export": "sh gateway/scripts/ca-export.sh",
+    "android:reverse": "sh gateway/scripts/adb-reverse.sh",
+    "android:trust-ca": "sh gateway/scripts/android-trust-ca.sh",
+    "ios:trust-ca": "sh gateway/scripts/ios-sim-trust-ca.sh",
+    "macos:resolver": "sh gateway/scripts/macos-resolver.sh",
+    "console": "pnpm --filter @velvet-plugin/console start",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck && pnpm --filter @velvet-plugin/payments exec tsc -p ../tests/tsconfig.json",
+    "test": "pnpm -r --if-present build && node --test --test-concurrency=1 tests/*.test.ts"
+  }
+}

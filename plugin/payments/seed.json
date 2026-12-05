@@ -1,0 +1,51 @@
+{
+  "balances": {
+    "razorpayx": 1000000000,
+    "cashfree_payouts": 1000000000
+  },
+  "entities": [
+    {
+      "type": "rzpx_contact",
+      "id": "cont_VelvetSeed00001",
+      "provider": "razorpayx",
+      "data": {
+        "id": "cont_VelvetSeed00001",
+        "entity": "contact",
+        "name": "Seed Creator",
+        "contact": "9999999999",
+        "email": "seed.creator@example.com",
+        "type": "vendor",
+        "reference_id": "seed_creator_1",
+        "batch_id": null,
+        "active": true,
+        "notes": {},
+        "created_at": 1764000000
+      }
+    },
+    {
+      "type": "cf_beneficiary",
+      "id": "ben_seed_creator_1",
+      "provider": "cashfree_payouts",
+      "data": {
+        "beneficiary_id": "ben_seed_creator_1",
+        "beneficiary_name": "Seed Creator",
+        "beneficiary_instrument_details": {
+          "bank_account_number": "026291800001191",
+          "bank_ifsc": "YESB0000262",
+          "vpa": null
+        },
+        "beneficiary_contact_details": {
+          "beneficiary_email": "seed.creator@example.com",
+          "beneficiary_phone": "9999999999",
+          "beneficiary_country_code": "+91",
+          "beneficiary_address": null,
+          "beneficiary_city": null,
+          "beneficiary_state": null,
+          "beneficiary_postal_code": null
+        },
+        "beneficiary_status": "VERIFIED",
+        "added_on": "2026-11-24T00:00:00Z"
+      }
+    }
+  ]
+}

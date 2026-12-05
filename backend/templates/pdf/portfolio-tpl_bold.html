@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{creator.name}} · Portfolio</title>
+<style>{{{baseCss}}}
+.split { display: grid; grid-template-columns: 38% 1fr; gap: 12px; }
+.side { background: radial-gradient(90% 40% at 0% 0%, rgba(255,255,255,.28), transparent 70%), linear-gradient(160deg, {{template.accent}} 0%, #D6277F 100%); box-shadow: 0 16px 40px rgba(214,39,127,.35); color: #fff; border-radius: 32px; padding: 24px; align-self: start; }
+.side .muted, .side .stat span { color: rgba(255,255,255,.8); }
+.side .stat { background: rgba(255,255,255,.16); color: #fff; }
+.side h1 { color: #fff; font-size: 36px; line-height: 40px; font-weight: 800; }
+.side .avatar { border: 3px solid #fff; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { padding: 12px; }
+.tile .media { height: 140px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="wmbar"><div class="wm"><div class="mark">V</div><div class="wordmark">Velvet <b>Pitch</b></div></div><div class="spark">✦ ♡ ✦</div></div>
+  <div class="split">
+    <div class="side">
+      <div class="row" style="align-items:center">
+      {{#if creator.avatarUrl}}<img class="avatar" src="{{creator.avatarUrl}}" alt="">{{else}}<div class="avatar">{{creator.initials}}</div>{{/if}}
+      <div class="grow">
+        <h1>{{creator.name}}</h1>
+        <div class="muted">{{creator.handle}} · {{creator.category}} · {{creator.tier}}{{#if creator.location}} · {{creator.location}}{{/if}}</div>
+      </div>
+    </div>
+    {{#if creator.bio}}<p style="margin:12px 0 0">{{creator.bio}}</p>{{/if}}
+    <div class="stats" style="margin-top:12px">
+      <div class="stat">{{creator.followers}}<span>followers</span></div>
+      <div class="stat">{{creator.engagementRate}}<span>engagement</span></div>
+      <div class="stat">{{creator.avgViews}}<span>avg views</span></div>
+      <div class="stat">{{creator.collabs}}<span>collabs</span></div>
+    </div>
+    </div>
+    <div class="tiles">
+      {{#each items}}
+        <div class="card tile avoid">
+        <div class="media">{{#if coverUrl}}<img src="{{coverUrl}}" alt="">{{/if}}</div>
+        <div style="margin-top:10px;font-weight:600">{{title}}</div>
+        <div class="muted">{{brandName}} · {{type}}</div>
+        <div class="stats" style="margin-top:6px">{{#if views}}<div class="stat">{{views}}<span>views</span></div>{{/if}}{{#if likes}}<div class="stat">{{likes}}<span>likes</span></div>{{/if}}</div>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  <div class="foot">Portfolio · {{template.name}} · Booked via Velvet Pitch · {{generatedAt}}</div>
+</div>
+</body>
+</html>

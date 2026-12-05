@@ -1,0 +1,42 @@
+{
+  "categories": [
+    {"key": "fashion", "label": "Fashion", "emoji": "👗"},
+    {"key": "beauty", "label": "Beauty", "emoji": "💄"},
+    {"key": "tech", "label": "Tech", "emoji": "💻"},
+    {"key": "food", "label": "Food", "emoji": "🍜"},
+    {"key": "fitness", "label": "Fitness", "emoji": "🏋️"},
+    {"key": "travel", "label": "Travel", "emoji": "✈️"},
+    {"key": "gaming", "label": "Gaming", "emoji": "🎮"},
+    {"key": "finance", "label": "Finance", "emoji": "💸"},
+    {"key": "parenting", "label": "Parenting", "emoji": "🧸"},
+    {"key": "automotive", "label": "Automotive", "emoji": "🚗"},
+    {"key": "lifestyle", "label": "Lifestyle", "emoji": "🌿"},
+    {"key": "education", "label": "Education", "emoji": "📚"}
+  ],
+  "tiers": [
+    {"key": "nano", "label": "Nano", "range": "1K–10K"},
+    {"key": "micro", "label": "Micro", "range": "10K–100K"},
+    {"key": "macro", "label": "Macro", "range": "100K–500K"},
+    {"key": "mega", "label": "Mega", "range": "500K–1M"},
+    {"key": "celebrity", "label": "Celebrity", "range": "1M+"}
+  ],
+  "languages": ["English", "Hindi", "Marathi", "Tamil", "Telugu", "Kannada", "Bengali", "Malayalam", "Gujarati", "Punjabi"],
+  "cities": [
+    {"city": "Mumbai", "state": "Maharashtra", "tier": 1},
+    {"city": "Delhi", "state": "Delhi", "tier": 1},
+    {"city": "Bengaluru", "state": "Karnataka", "tier": 1},
+    {"city": "Hyderabad", "state": "Telangana", "tier": 1},
+    {"city": "Chennai", "state": "Tamil Nadu", "tier": 1},
+    {"city": "Pune", "state": "Maharashtra", "tier": 1},
+    {"city": "Kolkata", "state": "West Bengal", "tier": 1},
+    {"city": "Ahmedabad", "state": "Gujarat", "tier": 2},
+    {"city": "Jaipur", "state": "Rajasthan", "tier": 2},
+    {"city": "Lucknow", "state": "Uttar Pradesh", "tier": 2},
+    {"city": "Indore", "state": "Madhya Pradesh", "tier": 2},
+    {"city": "Kochi", "state": "Kerala", "tier": 2},
+    {"city": "Nagpur", "state": "Maharashtra", "tier": 2},
+    {"city": "Bhopal", "state": "Madhya Pradesh", "tier": 2},
+    {"city": "Guwahati", "state": "Assam", "tier": 3},
+    {"city": "Ranchi", "state": "Jharkhand", "tier": 3}
+  ]
+}

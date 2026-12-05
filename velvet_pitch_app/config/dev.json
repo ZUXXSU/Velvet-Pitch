@@ -1,0 +1,9 @@
+{
+  "APP_ENV": "dev",
+  "API_BASE_URL": "http://localhost:8090",
+  "WEB_BASE_URL": "http://localhost:8090",
+  "USE_MOCK": false,
+  "SENTRY_DSN": "",
+  "GOOGLE_SERVER_CLIENT_ID": "",
+  "GOOGLE_IOS_CLIENT_ID": ""
+}

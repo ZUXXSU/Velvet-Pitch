@@ -1,0 +1,226 @@
+{
+  "splash_bg": {
+    "scene": "D-splash_bg",
+    "theme": "light",
+    "seconds": 8.7,
+    "files": [
+      {
+        "file": "brand/splash_bg.png",
+        "locations": [
+          "velvet_pitch_app/assets/images",
+          "frontend/apps/brand/public/images",
+          "frontend/apps/admin/public/images"
+        ]
+      }
+    ]
+  },
+  "splash_bg_dark": {
+    "scene": "D-splash_bg",
+    "theme": "dark",
+    "seconds": 7.1,
+    "files": [
+      {
+        "file": "brand/splash_bg_dark.png",
+        "locations": [
+          "velvet_pitch_app/assets/images",
+          "frontend/apps/brand/public/images",
+          "frontend/apps/admin/public/images"
+        ]
+      }
+    ]
+  },
+  "og_image": {
+    "scene": "D-og",
+    "theme": "light",
+    "seconds": 8,
+    "files": [
+      {
+        "file": "brand/og_image.png",
+        "locations": [
+          "velvet_pitch_app/assets/images",
+          "frontend/apps/brand/public/images",
+          "frontend/apps/admin/public/images"
+        ]
+      }
+    ]
+  },
+  "poster_how_it_works": {
+    "scene": "D-how",
+    "theme": "light",
+    "seconds": 13.5,
+    "files": [
+      {
+        "file": "marketing/poster_how_it_works.png",
+        "locations": [
+          "velvet_pitch_app/assets/images",
+          "frontend/apps/brand/public/images",
+          "frontend/apps/admin/public/images"
+        ]
+      }
+    ]
+  },
+  "splash_logo_reveal": {
+    "scene": "D-splash",
+    "theme": "light",
+    "seconds": 144.9,
+    "files": [
+      {
+        "file": "brand/splash_logo_reveal.mp4",
+        "locations": [
+          "velvet_pitch_app/assets/videos",
+          "frontend/apps/brand/public/videos",
+          "frontend/apps/admin/public/videos"
+        ],
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "width": 1290,
+        "height": 2796,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "bytes": 379676,
+        "alpha": false
+      },
+      {
+        "file": "brand/splash_logo_reveal.webm",
+        "locations": [
+          "velvet_pitch_app/assets/videos",
+          "frontend/apps/brand/public/videos",
+          "frontend/apps/admin/public/videos"
+        ],
+        "codec": "vp9",
+        "pix_fmt": "yuv420p",
+        "width": 1290,
+        "height": 2796,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "bytes": 391288,
+        "alpha": false
+      }
+    ]
+  },
+  "splash_logo_reveal_dark": {
+    "scene": "D-splash",
+    "theme": "dark",
+    "seconds": 89.2,
+    "files": [
+      {
+        "file": "brand/splash_logo_reveal_dark.mp4",
+        "locations": [
+          "velvet_pitch_app/assets/videos",
+          "frontend/apps/brand/public/videos",
+          "frontend/apps/admin/public/videos"
+        ],
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "width": 1290,
+        "height": 2796,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "bytes": 547872,
+        "alpha": false
+      },
+      {
+        "file": "brand/splash_logo_reveal_dark.webm",
+        "locations": [
+          "velvet_pitch_app/assets/videos",
+          "frontend/apps/brand/public/videos",
+          "frontend/apps/admin/public/videos"
+        ],
+        "codec": "vp9",
+        "pix_fmt": "yuv420p",
+        "width": 1290,
+        "height": 2796,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "bytes": 679533,
+        "alpha": false
+      }
+    ]
+  },
+  "how_it_works": {
+    "scene": "D-how",
+    "theme": "light",
+    "seconds": 660.2,
+    "files": [
+      {
+        "file": "marketing/how_it_works.mp4",
+        "locations": [
+          "velvet_pitch_app/assets/videos",
+          "frontend/apps/brand/public/videos",
+          "frontend/apps/admin/public/videos"
+        ],
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "width": 1920,
+        "height": 1080,
+        "fps": 24,
+        "frames": 816,
+        "duration": 34,
+        "bytes": 1840037,
+        "alpha": false
+      },
+      {
+        "file": "marketing/how_it_works.webm",
+        "locations": [
+          "velvet_pitch_app/assets/videos",
+          "frontend/apps/brand/public/videos",
+          "frontend/apps/admin/public/videos"
+        ],
+        "codec": "vp9",
+        "pix_fmt": "yuv420p",
+        "width": 1920,
+        "height": 1080,
+        "fps": 24,
+        "frames": 816,
+        "duration": 34,
+        "bytes": 1669664,
+        "alpha": false
+      }
+    ]
+  },
+  "payout_celebration": {
+    "scene": "D-payout",
+    "theme": "light",
+    "seconds": 95.8,
+    "files": [
+      {
+        "file": "illustrations/payout_celebration.mp4",
+        "locations": [
+          "velvet_pitch_app/assets/videos",
+          "frontend/apps/brand/public/videos",
+          "frontend/apps/admin/public/videos"
+        ],
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "width": 800,
+        "height": 800,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "bytes": 125066,
+        "alpha": false
+      },
+      {
+        "file": "illustrations/payout_celebration.webm",
+        "locations": [
+          "velvet_pitch_app/assets/videos",
+          "frontend/apps/brand/public/videos",
+          "frontend/apps/admin/public/videos"
+        ],
+        "codec": "vp9",
+        "pix_fmt": "yuv420p",
+        "width": 800,
+        "height": 800,
+        "fps": 24,
+        "frames": 72,
+        "duration": 3,
+        "bytes": 479617,
+        "alpha": true
+      }
+    ]
+  }
+}

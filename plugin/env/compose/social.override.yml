@@ -1,0 +1,10 @@
+services:
+  social:
+    profiles: [mocks, full]
+    environment:
+      APP_ENV: ${PLUGIN_APP_ENV:-local}
+      PLUGIN_CONSOLE_URL: ${PLUGIN_CONSOLE_URL:-http://console:4800}
+      SOCIAL_CONSOLE_URL: ${SOCIAL_CONSOLE_URL:-http://console:4800}
+      SOCIAL_BACKEND_WEBHOOK_BASE: ${SOCIAL_BACKEND_WEBHOOK_BASE:-http://host.docker.internal:8080/v1/webhooks}
+    extra_hosts:
+      - host.docker.internal:host-gateway

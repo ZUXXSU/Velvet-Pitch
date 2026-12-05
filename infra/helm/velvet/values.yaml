@@ -1,0 +1,195 @@
+nameOverride: ""
+fullnameOverride: ""
+
+global:
+  image:
+    registry: ""
+    tag: ""
+    pullPolicy: IfNotPresent
+  imagePullSecrets: []
+
+env:
+  NODE_ENV: production
+  APP_ENV: prod
+  SCHEDULER_MODE: external
+  CLOUD_PROVIDER: aws
+  LOG_LEVEL: info
+  PUBLIC_API_URL: https://api.example.com
+  PUBLIC_WEB_URL: https://app.example.com
+  PUBLIC_ADMIN_URL: https://admin.example.com
+  CDN_URL: https://cdn.example.com
+  ADMIN_HOSTS: admin.example.com
+  ADMIN_ALLOWED_CIDRS: ""
+  REDIS_TLS: "true"
+  REDIS_CLUSTER: "false"
+  QUEUE_PREFIX: "{velvet}"
+  STORAGE_BUCKET_PUBLIC: velvet-prod-media
+  STORAGE_BUCKET_PRIVATE: velvet-prod-kyc
+  STORAGE_SIGNED_URL_TTL: "300"
+  KMS_KEY_ID: ""
+  EMAIL_PROVIDER: ses
+  EMAIL_FROM: no-reply@mail.example.com
+  RAZORPAY_KEY_ID: ""
+  RAZORPAYX_ACCOUNT_NO: ""
+  CASHFREE_ENV: production
+  META_APP_ID: ""
+  OTP_PROVIDER: msg91
+  KYC_PROVIDER: cashfree
+  FCM_PROJECT_ID: ""
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability:4317
+  AWS_REGION: ap-south-1
+
+secretEnv:
+  existingSecret: velvet-app-secrets
+  keys:
+    - DATABASE_URL
+    - DIRECT_DATABASE_URL
+    - REDIS_URL
+    - JWT_PRIVATE_KEY
+    - META_APP_SECRET
+    - YOUTUBE_API_KEY
+    - OTP_API_KEY
+    - KYC_API_KEY
+    - FCM_CREDENTIALS
+  optionalKeys:
+    - RAZORPAY_KEY_SECRET
+    - RAZORPAY_WEBHOOK_SECRET
+    - RAZORPAYX_KEY_ID
+    - RAZORPAYX_KEY_SECRET
+    - RAZORPAYX_WEBHOOK_SECRET
+    - CASHFREE_APP_ID
+    - CASHFREE_SECRET_KEY
+    - CASHFREE_WEBHOOK_SECRET
+    - CASHFREE_PAYOUT_CLIENT_ID
+    - CASHFREE_PAYOUT_CLIENT_SECRET
+    - CASHFREE_PAYOUT_PUBLIC_KEY
+    - EMAIL_API_KEY
+    - REDIS_TLS_CA
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+  automountToken: false
+
+podLabels: {}
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+api:
+  enabled: true
+  image: api
+  replicas: 2
+  port: 8080
+  writablePaths: ["/tmp"]
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  probes:
+    startup: { path: /v1/health, periodSeconds: 5, failureThreshold: 30 }
+    liveness: { path: /v1/health, periodSeconds: 15, failureThreshold: 3 }
+    readiness: { path: /v1/health, periodSeconds: 10, failureThreshold: 3 }
+  hpa: { enabled: true, minReplicas: 2, maxReplicas: 8, targetCPUUtilizationPercentage: 70 }
+  pdb: { enabled: true, minAvailable: 1 }
+  service: { type: ClusterIP, port: 80 }
+  extraEnv: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+
+worker:
+  enabled: true
+  image: worker
+  replicas: 1
+  writablePaths: ["/tmp", "/home/pwuser/.cache"]
+  resources:
+    requests: { cpu: 250m, memory: 768Mi }
+    limits: { cpu: "1", memory: 2Gi }
+  terminationGracePeriodSeconds: 120
+  hpa: { enabled: false, minReplicas: 1, maxReplicas: 4, targetCPUUtilizationPercentage: 75 }
+  pdb: { enabled: false, minAvailable: 1 }
+  extraEnv: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 12m
+  hosts:
+    api: api.example.com
+    web: app.example.com
+    admin: admin.example.com
+  tls:
+    - secretName: velvet-tls
+      hosts: [api.example.com, app.example.com, admin.example.com]
+  adminIngress:
+    enabled: false
+    allowListAnnotation: nginx.ingress.kubernetes.io/whitelist-source-range
+    annotations: {}
+
+migrate:
+  enabled: true
+  command: ["pnpm", "--filter", "@velvet/backend", "prisma", "migrate", "deploy"]
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 86400
+  serviceAccountName: ""
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+cronjobs:
+  enabled: true
+  timeZone: Asia/Kolkata
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  backoffLimit: 1
+  resources:
+    requests: { cpu: 250m, memory: 768Mi }
+    limits: { cpu: "1", memory: 2Gi }
+  jobs:
+    - name: metrics-poll
+      schedule: "0 */2 * * *"
+      timeoutSeconds: 5400
+    - name: token-refresh
+      schedule: "0 3 * * *"
+      timeoutSeconds: 3600
+    - name: trust-nightly
+      schedule: "0 2 * * *"
+      timeoutSeconds: 7200
+    - name: hashtag-refresh
+      schedule: "0 4 * * *"
+      timeoutSeconds: 3600
+    - name: credit-reset
+      schedule: "5 0 1 * *"
+      timeoutSeconds: 3600
+    - name: payout-cycle
+      schedule: "0 10 * * *"
+      timeoutSeconds: 3600
+    - name: retention-sweep
+      schedule: "0 1 * * *"
+      timeoutSeconds: 3600
+
+networkPolicy:
+  enabled: false
+  ingressNamespaceSelector:
+    kubernetes.io/metadata.name: ingress-nginx

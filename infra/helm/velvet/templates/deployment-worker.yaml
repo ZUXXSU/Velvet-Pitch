@@ -1,0 +1,3 @@
+{{- if .Values.worker.enabled }}
+{{ include "velvet.deployment" (dict "root" $ "component" "worker" "cfg" .Values.worker "envKind" "backend" "otelName" "velvet-worker") }}
+{{- end }}

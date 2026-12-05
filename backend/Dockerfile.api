@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1.7
+FROM node:24-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true NEXT_TELEMETRY_DISABLED=1
+RUN corepack enable && apt-get update && apt-get install -y --no-install-recommends ca-certificates openssl && rm -rf /var/lib/apt/lists/*
+WORKDIR /repo
+
+FROM base AS deps
+COPY pnpm-workspace.yaml package.json turbo.json tsconfig.base.json ./
+COPY pnpm-lock.yaml* ./
+COPY packages ./packages
+COPY backend/package.json ./backend/package.json
+COPY frontend ./frontend
+COPY tools ./tools
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
+
+FROM deps AS build
+COPY backend ./backend
+RUN pnpm --filter @velvet/shared build
+RUN node tools/build-web.mjs --strict
+RUN pnpm --filter @velvet/backend build
+RUN pnpm --filter @velvet/backend deploy --prod --legacy /prod/backend \
+ && cp -R backend/dist /prod/backend/dist \
+ && cp -R backend/prisma /prod/backend/prisma \
+ && cp backend/prisma.config.ts /prod/backend/prisma.config.ts \
+ && mkdir -p /prod/backend/build && cp -R backend/build/web /prod/backend/build/web \
+ && if [ -d backend/openapi ]; then cp -R backend/openapi /prod/backend/openapi; fi
+
+FROM node:24-slim AS runtime
+ENV NODE_ENV=production PORT=8080
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tini && rm -rf /var/lib/apt/lists/* \
+ && groupadd --system --gid 10001 velvet && useradd --system --uid 10001 --gid velvet --home /app velvet
+WORKDIR /app
+COPY --from=build --chown=velvet:velvet /prod/backend ./
+USER velvet
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["node", "--enable-source-maps", "--import", "./dist/instrumentation.js", "dist/main.js"]

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{creator.name}} · Portfolio</title>
+<style>{{{baseCss}}}
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.tile { padding: 10px; border-radius: 24px; }
+.tile .media { height: 150px; border-radius: 18px; }
+.canvas { background: radial-gradient(30% 20% at 90% 8%, rgba(242,196,109,.35), transparent 70%), radial-gradient(120% 60% at 0% 0%, var(--glow), transparent 60%), linear-gradient(180deg, #FFC9DE 0%, #FFE6F0 45%, #F3E8FF 100%); }
+.stat { background: radial-gradient(circle at 30% 25%, #fff, #FFD9EA 80%); }
+.chiprow { display: flex; gap: 6px; margin-top: 10px; }
+h1 em { color: {{template.accent}}; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="wmbar"><div class="wm"><div class="mark">V</div><div class="wordmark">Velvet <b>Pitch</b></div></div><div class="spark">✦ ♡ ✦</div></div>
+  <div class="card" style="border-radius:32px">
+    <div class="row" style="align-items:center">
+      {{#if creator.avatarUrl}}<img class="avatar" src="{{creator.avatarUrl}}" alt="">{{else}}<div class="avatar">{{creator.initials}}</div>{{/if}}
+      <div class="grow">
+        <h1>{{creator.name}}</h1>
+        <div class="muted">{{creator.handle}} · {{creator.category}} · {{creator.tier}}{{#if creator.location}} · {{creator.location}}{{/if}}</div>
+      </div>
+    </div>
+    {{#if creator.bio}}<p style="margin:12px 0 0">{{creator.bio}}</p>{{/if}}
+    <div class="stats" style="margin-top:12px">
+      <div class="stat">{{creator.followers}}<span>followers</span></div>
+      <div class="stat">{{creator.engagementRate}}<span>engagement</span></div>
+      <div class="stat">{{creator.avgViews}}<span>avg views</span></div>
+      <div class="stat">{{creator.collabs}}<span>collabs</span></div>
+    </div>
+    <div class="chiprow"><span class="pill">{{creator.category}}</span><span class="pill">{{creator.tier}}</span>{{#if creator.yearsExperience}}<span class="pill">{{creator.yearsExperience}} yrs</span>{{/if}}</div>
+  </div>
+  <div class="grid">
+    {{#each items}}
+      <div class="card tile avoid">
+        <div class="media">{{#if coverUrl}}<img src="{{coverUrl}}" alt="">{{/if}}</div>
+        <div style="margin-top:10px;font-weight:600">{{title}}</div>
+        <div class="muted">{{brandName}} · {{type}}</div>
+        <div class="stats" style="margin-top:6px">{{#if views}}<div class="stat">{{views}}<span>views</span></div>{{/if}}{{#if likes}}<div class="stat">{{likes}}<span>likes</span></div>{{/if}}</div>
+      </div>
+    {{/each}}
+  </div>
+  <div class="foot">Portfolio · {{template.name}} · Booked via Velvet Pitch · {{generatedAt}}</div>
+</div>
+</body>
+</html>

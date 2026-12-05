@@ -1,0 +1,9 @@
+services:
+  messaging:
+    profiles: [mocks, full]
+    environment:
+      PLUGIN_CONSOLE_URL: ${PLUGIN_CONSOLE_URL:-http://console:4800}
+      MAILPIT_URL: ${MAILPIT_URL:-http://mailpit:8025}
+      MESSAGING_DLR_TARGET: ${MESSAGING_DLR_TARGET:-http://host.docker.internal:8080/v1/webhooks}
+    extra_hosts:
+      - host.docker.internal:host-gateway

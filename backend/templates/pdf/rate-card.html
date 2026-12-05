@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rate card · {{creator.name}}</title>
+<style>{{{baseCss}}}</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="wmbar"><div class="wm"><div class="mark">V</div><div class="wordmark">Velvet <b>Pitch</b></div></div><div class="spark">✦ ♡ ✦</div></div>
+  <div class="card">
+    <div class="row" style="align-items:center">
+      {{#if creator.avatarUrl}}<img class="avatar" src="{{creator.avatarUrl}}" alt="">{{else}}<div class="avatar">{{creator.initials}}</div>{{/if}}
+      <div class="grow">
+        <h1>{{creator.name}}</h1>
+        <div class="muted">{{creator.handle}} · {{creator.category}} · {{creator.tier}}{{#if creator.location}} · {{creator.location}}{{/if}}</div>
+      </div>
+      <span class="pill ink">Rate card</span>
+    </div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat">{{creator.followers}}<span>followers</span></div>
+      <div class="stat">{{creator.engagementRate}}<span>engagement</span></div>
+      <div class="stat">{{creator.avgViews}}<span>avg views</span></div>
+      {{#if creator.trustScore}}<div class="stat">{{creator.trustScore}}<span>trust</span></div>{{/if}}
+    </div>
+  </div>
+  <div class="card">
+    <div class="row between" style="align-items:baseline">
+      <h2>Proposal for <em style="color:var(--accent)">{{brandName}}</em></h2>
+      <div class="muted">Issued {{issuedAt}} · Valid until {{validUntil}}</div>
+    </div>
+    <table style="margin-top:8px">
+      <thead><tr><th>Deliverable</th><th class="num">Rate</th></tr></thead>
+      <tbody>{{#each deliverables}}<tr class="avoid"><td>{{label}}</td><td class="num">{{rate}}</td></tr>{{/each}}</tbody>
+    </table>
+    <table class="totals" style="margin-top:12px"><tr class="grand"><td>Package total</td><td class="num">{{total}}</td></tr></table>
+  </div>
+  {{#if notes}}<div class="card"><div class="label">Notes</div><div>{{notes}}</div></div>{{/if}}
+  <div class="foot">Bookings are managed by Velvet Pitch · Prices exclusive of applicable taxes</div>
+</div>
+</body>
+</html>

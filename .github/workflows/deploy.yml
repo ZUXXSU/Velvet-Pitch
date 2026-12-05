@@ -1,0 +1,428 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, prod]
+        default: staging
+
+permissions:
+  contents: read
+
+env:
+  TOFU_VERSION: "1.10.7"
+
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      environment: ${{ steps.env.outputs.environment }}
+    steps:
+      - id: env
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            env_name="${{ inputs.environment }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            env_name="prod"
+          else
+            env_name="staging"
+          fi
+          if [ "$env_name" = "prod" ] && [ "${{ github.ref_type }}" != "tag" ]; then
+            echo "::error::prod deploys only from a v* tag"
+            exit 1
+          fi
+          echo "environment=$env_name" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment:
+      name: ${{ needs.resolve.outputs.environment }}
+      url: ${{ steps.outputs.outputs.web_url }}
+    concurrency:
+      group: deploy-${{ needs.resolve.outputs.environment }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VELVET_ENV: ${{ needs.resolve.outputs.environment }}
+      CLOUD: ${{ vars.CLOUD_PROVIDER }}
+      IMAGE_TAG: ${{ github.sha }}
+      STACK_DIR: infra/${{ vars.CLOUD_PROVIDER }}/stack
+      TF_IN_AUTOMATION: "1"
+      TF_INPUT: "0"
+      ARM_USE_OIDC: ${{ vars.CLOUD_PROVIDER == 'azure' && 'true' || '' }}
+      ARM_USE_AZUREAD: ${{ vars.CLOUD_PROVIDER == 'azure' && 'true' || '' }}
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - name: Validate configuration
+        run: |
+          case "$CLOUD" in
+            aws|azure|gcp) ;;
+            *) echo "::error::vars.CLOUD_PROVIDER must be aws, azure or gcp (got '$CLOUD'). Run 'pnpm velvet setup'."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Verify env files exist
+        run: |
+          test -f "infra/$CLOUD/envs/$VELVET_ENV/backend.hcl" || { echo "::error::infra/$CLOUD/envs/$VELVET_ENV/backend.hcl missing; run 'pnpm velvet setup' and commit"; exit 1; }
+          test -f "infra/$CLOUD/envs/$VELVET_ENV/terraform.tfvars" || { echo "::error::infra/$CLOUD/envs/$VELVET_ENV/terraform.tfvars missing"; exit 1; }
+
+      - uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+
+      - name: AWS login
+        if: vars.CLOUD_PROVIDER == 'aws'
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.DEPLOY_REGION }}
+          role-session-name: gha-deploy-${{ github.run_id }}
+          role-duration-seconds: 7200
+
+      - name: Azure login
+        if: vars.CLOUD_PROVIDER == 'azure'
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: GCP login
+        if: vars.CLOUD_PROVIDER == 'gcp'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Set up gcloud
+        if: vars.CLOUD_PROVIDER == 'gcp'
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          install_components: beta
+
+      - name: tofu init
+        run: tofu -chdir="$STACK_DIR" init -input=false -backend-config="../envs/$VELVET_ENV/backend.hcl"
+
+      - name: Ensure image registry
+        run: |
+          tofu -chdir="$STACK_DIR" apply -input=false -auto-approve \
+            -var-file="../envs/$VELVET_ENV/terraform.tfvars" \
+            -var="image_tag=$IMAGE_TAG" \
+            -target=module.registry
+          echo "IMAGE_REGISTRY=$(tofu -chdir="$STACK_DIR" output -raw image_registry)" >> "$GITHUB_ENV"
+
+      - name: Registry login (AWS)
+        if: vars.CLOUD_PROVIDER == 'aws'
+        run: |
+          host="${IMAGE_REGISTRY%%/*}"
+          aws ecr get-login-password --region "${{ vars.DEPLOY_REGION }}" | docker login --username AWS --password-stdin "$host"
+
+      - name: Registry login (Azure)
+        if: vars.CLOUD_PROVIDER == 'azure'
+        run: |
+          host="${IMAGE_REGISTRY%%/*}"
+          az acr login --name "${host%%.*}"
+
+      - name: Registry login (GCP)
+        if: vars.CLOUD_PROVIDER == 'gcp'
+        run: gcloud auth configure-docker "${IMAGE_REGISTRY%%/*}" --quiet
+
+      - name: Select image platform
+        run: |
+          if [ "$CLOUD" = "aws" ]; then
+            echo "IMAGE_PLATFORM=linux/arm64" >> "$GITHUB_ENV"
+          else
+            echo "IMAGE_PLATFORM=linux/amd64" >> "$GITHUB_ENV"
+          fi
+
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130
+        if: vars.CLOUD_PROVIDER == 'aws'
+        with:
+          platforms: arm64
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+
+      - name: Build and push api
+        id: build_api
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: .
+          file: backend/Dockerfile.api
+          platforms: ${{ env.IMAGE_PLATFORM }}
+          push: true
+          tags: ${{ env.IMAGE_REGISTRY }}/api:${{ env.IMAGE_TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=api-${{ vars.CLOUD_PROVIDER }}
+          cache-to: type=gha,mode=max,scope=api-${{ vars.CLOUD_PROVIDER }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Build and push worker
+        id: build_worker
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: .
+          file: backend/Dockerfile.worker
+          platforms: ${{ env.IMAGE_PLATFORM }}
+          push: true
+          tags: ${{ env.IMAGE_REGISTRY }}/worker:${{ env.IMAGE_TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=worker-${{ vars.CLOUD_PROVIDER }}
+          cache-to: type=gha,mode=max,scope=worker-${{ vars.CLOUD_PROVIDER }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Build and push kyc-scanner (GCP)
+        id: build_scanner
+        if: vars.CLOUD_PROVIDER == 'gcp'
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: infra/gcp/scanner
+          file: infra/gcp/scanner/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE_REGISTRY }}/kyc-scanner:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=kyc-scanner
+          cache-to: type=gha,mode=max,scope=kyc-scanner
+          provenance: mode=max
+          sbom: true
+
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac
+
+      - name: Sign images (keyless)
+        env:
+          API_DIGEST: ${{ steps.build_api.outputs.digest }}
+          WORKER_DIGEST: ${{ steps.build_worker.outputs.digest }}
+          SCANNER_DIGEST: ${{ steps.build_scanner.outputs.digest }}
+        run: |
+          set -euo pipefail
+          cosign sign --yes "$IMAGE_REGISTRY/api@$API_DIGEST"
+          cosign sign --yes "$IMAGE_REGISTRY/worker@$WORKER_DIGEST"
+          if [ -n "${SCANNER_DIGEST:-}" ]; then
+            cosign sign --yes "$IMAGE_REGISTRY/kyc-scanner@$SCANNER_DIGEST"
+          fi
+
+      - name: Attest api provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-name: ${{ env.IMAGE_REGISTRY }}/api
+          subject-digest: ${{ steps.build_api.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest worker provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-name: ${{ env.IMAGE_REGISTRY }}/worker
+          subject-digest: ${{ steps.build_worker.outputs.digest }}
+          push-to-registry: true
+
+      - name: Update migrate job image
+        run: |
+          tofu -chdir="$STACK_DIR" apply -input=false -auto-approve \
+            -var-file="../envs/$VELVET_ENV/terraform.tfvars" \
+            -var="image_tag=$IMAGE_TAG" \
+            -target=module.migrate
+          tofu -chdir="$STACK_DIR" output -json > "$RUNNER_TEMP/outputs.json"
+
+      - name: Run database migrations (AWS)
+        if: vars.CLOUD_PROVIDER == 'aws'
+        run: |
+          set -euo pipefail
+          o="$RUNNER_TEMP/outputs.json"
+          cluster=$(jq -r '.platform.value.cluster' "$o")
+          subnets=$(jq -r '.platform.value.subnets' "$o")
+          sgs=$(jq -r '.platform.value.security_groups' "$o")
+          family=$(jq -r '.migrate_job_name.value' "$o")
+          task_arn=$(aws ecs run-task \
+            --cluster "$cluster" \
+            --task-definition "$family" \
+            --launch-type FARGATE \
+            --started-by "gha-${GITHUB_RUN_ID}" \
+            --network-configuration "awsvpcConfiguration={subnets=[$subnets],securityGroups=[$sgs],assignPublicIp=DISABLED}" \
+            --query 'tasks[0].taskArn' --output text)
+          if [ -z "$task_arn" ] || [ "$task_arn" = "None" ]; then
+            echo "::error::ecs run-task did not start the migrate task"
+            exit 1
+          fi
+          echo "migrate task: $task_arn"
+          for attempt in 1 2 3 4 5 6; do
+            if aws ecs wait tasks-stopped --cluster "$cluster" --tasks "$task_arn"; then
+              break
+            fi
+            echo "still running (wait round $attempt)"
+          done
+          status=$(aws ecs describe-tasks --cluster "$cluster" --tasks "$task_arn" --query 'tasks[0].lastStatus' --output text)
+          code=$(aws ecs describe-tasks --cluster "$cluster" --tasks "$task_arn" --query 'tasks[0].containers[0].exitCode' --output text)
+          reason=$(aws ecs describe-tasks --cluster "$cluster" --tasks "$task_arn" --query 'tasks[0].stoppedReason' --output text)
+          echo "status=$status exitCode=$code reason=$reason"
+          if [ "$status" != "STOPPED" ] || [ "$code" != "0" ]; then
+            echo "::error::migration failed (status=$status exitCode=$code reason=$reason)"
+            exit 1
+          fi
+
+      - name: Run database migrations (Azure)
+        if: vars.CLOUD_PROVIDER == 'azure'
+        run: |
+          set -euo pipefail
+          o="$RUNNER_TEMP/outputs.json"
+          rg=$(jq -r '.platform.value.resource_group' "$o")
+          job=$(jq -r '.migrate_job_name.value' "$o")
+          execution=$(az containerapp job start --name "$job" --resource-group "$rg" --query name -o tsv)
+          echo "migrate execution: $execution"
+          deadline=$(( $(date +%s) + 3600 ))
+          while true; do
+            status=$(az containerapp job execution show --name "$job" --resource-group "$rg" --job-execution-name "$execution" --query properties.status -o tsv)
+            echo "status=$status"
+            case "$status" in
+              Succeeded) break ;;
+              Failed|Stopped|Degraded) echo "::error::migration $status"; az containerapp job logs show --name "$job" --resource-group "$rg" --execution "$execution" --container migrate --format text 2>/dev/null || true; exit 1 ;;
+            esac
+            if [ "$(date +%s)" -gt "$deadline" ]; then
+              echo "::error::migration timed out"
+              exit 1
+            fi
+            sleep 15
+          done
+
+      - name: Run database migrations (GCP)
+        if: vars.CLOUD_PROVIDER == 'gcp'
+        run: |
+          set -euo pipefail
+          o="$RUNNER_TEMP/outputs.json"
+          job=$(jq -r '.migrate_job_name.value' "$o")
+          region=$(jq -r '.platform.value.region' "$o")
+          project=$(jq -r '.platform.value.project' "$o")
+          gcloud run jobs execute "$job" --region "$region" --project "$project" --wait
+
+      - name: tofu apply
+        run: |
+          tofu -chdir="$STACK_DIR" apply -input=false -auto-approve \
+            -var-file="../envs/$VELVET_ENV/terraform.tfvars" \
+            -var="image_tag=$IMAGE_TAG"
+
+      - name: Read outputs
+        id: outputs
+        run: |
+          tofu -chdir="$STACK_DIR" output -json > "$RUNNER_TEMP/outputs.json"
+          o="$RUNNER_TEMP/outputs.json"
+          echo "api_url=$(jq -r '.api_url.value' "$o")" >> "$GITHUB_OUTPUT"
+          echo "web_url=$(jq -r '.web_url.value' "$o")" >> "$GITHUB_OUTPUT"
+          echo "admin_url=$(jq -r '.admin_url.value' "$o")" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for services (AWS)
+        if: vars.CLOUD_PROVIDER == 'aws'
+        run: |
+          set -euo pipefail
+          o="$RUNNER_TEMP/outputs.json"
+          cluster=$(jq -r '.platform.value.cluster' "$o")
+          services=$(jq -r '.platform.value.services' "$o" | tr ',' ' ')
+          for attempt in 1 2 3; do
+            if aws ecs wait services-stable --cluster "$cluster" --services $services; then
+              exit 0
+            fi
+            echo "services not yet stable (round $attempt)"
+          done
+          echo "::error::ECS services did not stabilise"
+          exit 1
+
+      - name: Wait for services (Azure)
+        if: vars.CLOUD_PROVIDER == 'azure'
+        run: |
+          set -euo pipefail
+          o="$RUNNER_TEMP/outputs.json"
+          rg=$(jq -r '.platform.value.resource_group' "$o")
+          for app in $(jq -r '.platform.value.container_apps' "$o" | tr ',' ' '); do
+            for i in $(seq 1 60); do
+              state=$(az containerapp show --name "$app" --resource-group "$rg" --query properties.runningStatus -o tsv)
+              prov=$(az containerapp show --name "$app" --resource-group "$rg" --query properties.provisioningState -o tsv)
+              echo "$app running=$state provisioning=$prov"
+              if [ "$prov" = "Succeeded" ] && [ "$state" = "Running" ]; then break; fi
+              if [ "$prov" = "Failed" ]; then echo "::error::$app provisioning failed"; exit 1; fi
+              if [ "$i" = "60" ]; then echo "::error::$app not ready"; exit 1; fi
+              sleep 10
+            done
+          done
+
+      - name: Smoke test
+        env:
+          API_URL: ${{ steps.outputs.outputs.api_url }}
+          WEB_URL: ${{ steps.outputs.outputs.web_url }}
+          ADMIN_URL: ${{ steps.outputs.outputs.admin_url }}
+        run: |
+          set -uo pipefail
+          check() {
+            url="$1"
+            for i in $(seq 1 30); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url")
+              echo "$url -> $code"
+              if [ "$code" = "200" ]; then return 0; fi
+              sleep 10
+            done
+            return 1
+          }
+          check "$API_URL/v1/health" || { echo "::error::api health check failed"; exit 1; }
+          check "$WEB_URL/" || { echo "::error::brand web check failed"; exit 1; }
+          admin="${ADMIN_URL%/}/"
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$admin")
+          echo "$admin -> $code"
+          case "$code" in
+            200|403) ;;
+            *) echo "::error::admin web returned $code"; exit 1 ;;
+          esac
+
+      - name: Purge CDN (AWS)
+        if: vars.CLOUD_PROVIDER == 'aws'
+        run: |
+          set -euo pipefail
+          app_dist=$(jq -r '.platform.value.cloudfront_ids' "$RUNNER_TEMP/outputs.json" | cut -d, -f1)
+          aws cloudfront create-invalidation --distribution-id "$app_dist" --paths '/*' --query 'Invalidation.Id' --output text
+
+      - name: Purge CDN (Azure)
+        if: vars.CLOUD_PROVIDER == 'azure'
+        run: |
+          set -euo pipefail
+          o="$RUNNER_TEMP/outputs.json"
+          rg=$(jq -r '.platform.value.resource_group' "$o")
+          profile=$(jq -r '.platform.value.frontdoor_profile' "$o")
+          for ep in $(jq -r '.platform.value.frontdoor_endpoints' "$o" | tr ',' ' '); do
+            az afd endpoint purge --resource-group "$rg" --profile-name "$profile" --endpoint-name "$ep" --content-paths '/*' --no-wait
+          done
+
+      - name: Purge CDN (GCP)
+        if: vars.CLOUD_PROVIDER == 'gcp'
+        run: |
+          set -euo pipefail
+          o="$RUNNER_TEMP/outputs.json"
+          gcloud compute url-maps invalidate-cdn-cache "$(jq -r '.platform.value.url_map' "$o")" \
+            --path '/*' --global --async --project "$(jq -r '.platform.value.project' "$o")"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Deployed $IMAGE_TAG to $VELVET_ENV ($CLOUD)"
+            echo ""
+            echo "- API: ${{ steps.outputs.outputs.api_url }}"
+            echo "- Web: ${{ steps.outputs.outputs.web_url }}"
+            echo "- Admin: ${{ steps.outputs.outputs.admin_url }}"
+          } >> "$GITHUB_STEP_SUMMARY"

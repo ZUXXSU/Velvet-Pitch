@@ -1,0 +1,67 @@
+model CreatorToolSettings {
+  creatorId     String    @id @map("creator_id") @db.Uuid
+  icsToken      String    @unique @map("ics_token")
+  mediaKitToken String    @unique @map("media_kit_token")
+  mediaKitKey   String?   @map("media_kit_key")
+  mediaKitAt    DateTime? @map("media_kit_at")
+  bioTheme      String    @default("velvet") @map("bio_theme")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@map("creator_tool_settings")
+}
+
+model CalendarEntry {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  creatorId  String    @map("creator_id") @db.Uuid
+  kind       String    @default("planned_post")
+  title      String
+  notes      String?
+  platform   String?
+  startsAt   DateTime  @map("starts_at")
+  allDay     Boolean   @default(false) @map("all_day")
+  remindAt   DateTime? @map("remind_at")
+  remindedAt DateTime? @map("reminded_at")
+  done       Boolean   @default(false)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@index([creatorId, startsAt])
+  @@index([remindAt, remindedAt])
+  @@map("calendar_entries")
+}
+
+model CalendarReminderLog {
+  key       String   @id
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("calendar_reminder_logs")
+}
+
+model BioLink {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  creatorId String   @map("creator_id") @db.Uuid
+  title     String
+  url       String
+  position  Int      @default(0)
+  active    Boolean  @default(true)
+  clicks    Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  daily BioLinkDaily[]
+
+  @@index([creatorId, position])
+  @@map("bio_links")
+}
+
+model BioLinkDaily {
+  linkId String   @map("link_id") @db.Uuid
+  day    DateTime @db.Date
+  clicks Int      @default(0)
+
+  link BioLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@id([linkId, day])
+  @@map("bio_link_daily")
+}

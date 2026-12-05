@@ -1,0 +1,8 @@
+-keep class io.flutter.embedding.** { *; }
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.plugins.** { *; }
+-dontwarn io.flutter.embedding.**
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**

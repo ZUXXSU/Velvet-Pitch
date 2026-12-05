@@ -1,0 +1,15 @@
+apiVersion: v2
+name: velvet
+description: Velvet Pitch on bring-your-own Kubernetes (phase 2, optional) - api (serves brand and admin web), worker, migrate hook and scheduled jobs.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.27.0-0"
+keywords:
+  - velvet
+  - nestjs
+  - nextjs
+maintainers:
+  - name: Velvet Pitch platform team
+annotations:
+  velvet/contract: infra/contract/outputs.md

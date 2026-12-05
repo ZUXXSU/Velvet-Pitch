@@ -1,0 +1,23 @@
+{
+  "name": "@velvet-plugin/social",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local emulator for Instagram Login, Facebook Graph, Google OAuth/OIDC, YouTube Data v3 and YouTube Analytics v2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fastify/formbody": "^8.0.2",
+    "fastify": "^5.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  }
+}

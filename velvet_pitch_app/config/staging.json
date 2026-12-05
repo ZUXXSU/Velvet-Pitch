@@ -1,0 +1,9 @@
+{
+  "APP_ENV": "staging",
+  "API_BASE_URL": "https://staging.velvetpitch.in",
+  "WEB_BASE_URL": "https://staging.velvetpitch.in",
+  "USE_MOCK": false,
+  "SENTRY_DSN": "",
+  "GOOGLE_SERVER_CLIENT_ID": "",
+  "GOOGLE_IOS_CLIENT_ID": ""
+}

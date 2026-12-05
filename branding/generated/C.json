@@ -1,0 +1,72 @@
+{
+  "stills": {
+    "onboarding/creator_1.png": {
+      "ms": 5105
+    },
+    "onboarding/creator_2.png": {
+      "ms": 2389
+    },
+    "onboarding/creator_3.png": {
+      "ms": 2151
+    },
+    "onboarding/brand_1.png": {
+      "ms": 2454
+    },
+    "onboarding/brand_2.png": {
+      "ms": 2339
+    },
+    "onboarding/brand_3.png": {
+      "ms": 3388
+    },
+    "onboarding/role_creator.png": {
+      "ms": 2862
+    },
+    "auth/creator_hero.png": {
+      "ms": 2906
+    },
+    "onboarding/poster_creator_intro.png": {
+      "ms": 2192
+    },
+    "onboarding/role_brand.png": {
+      "ms": 2440
+    },
+    "auth/brand_hero.png": {
+      "ms": 3396
+    },
+    "onboarding/poster_brand_intro.png": {
+      "ms": 4357
+    },
+    "auth/web_auth_panel.png": {
+      "ms": 5408
+    },
+    "auth/admin_login_bg.png": {
+      "ms": 4338
+    },
+    "marketing/landing_hero.png": {
+      "ms": 4867
+    },
+    "auth/web_auth_panel_dark.png": {
+      "ms": 4646
+    },
+    "auth/admin_login_bg_dark.png": {
+      "ms": 3941
+    },
+    "marketing/landing_hero_dark.png": {
+      "ms": 5467
+    }
+  },
+  "videos": {
+    "auth/admin_login_loop_dark": {
+      "ms": 62077,
+      "frames": 192
+    },
+    "onboarding/creator_intro": {
+      "ms": 377323,
+      "frames": 288
+    },
+    "onboarding/brand_intro": {
+      "ms": 285369,
+      "frames": 288
+    }
+  }
+}

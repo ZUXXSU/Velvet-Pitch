@@ -1,0 +1,34 @@
+Velvet Pitch {{ .Chart.AppVersion }} deployed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+Images: {{ .Values.global.image.registry }}/<api|worker>:{{ default .Chart.AppVersion .Values.global.image.tag }}
+The api serves /v1, /docs, the brand web at / and the admin web at /admin.
+{{- if .Values.ingress.enabled }}
+
+Hosts (all routed to the api service):
+  API    https://{{ .Values.ingress.hosts.api }}/v1/health
+  Brand  https://{{ .Values.ingress.hosts.web }}/
+  Admin  https://{{ .Values.ingress.hosts.web }}/admin/
+{{- if .Values.ingress.hosts.admin }}
+  Admin  https://{{ .Values.ingress.hosts.admin }}/
+{{- end }}
+{{- if .Values.ingress.adminIngress.enabled }}
+Admin paths use a separate Ingress{{ if .Values.env.ADMIN_ALLOWED_CIDRS }} with IP allow-list {{ .Values.env.ADMIN_ALLOWED_CIDRS }}{{ end }}.
+{{- end }}
+
+Webhook URLs to register with the payment providers:
+  https://{{ .Values.ingress.hosts.api }}/v1/webhooks/razorpay
+  https://{{ .Values.ingress.hosts.api }}/v1/webhooks/razorpayx
+  https://{{ .Values.ingress.hosts.api }}/v1/webhooks/cashfree
+  https://{{ .Values.ingress.hosts.api }}/v1/webhooks/cashfree-payouts
+{{- end }}
+
+Secrets are read from Secret "{{ .Values.secretEnv.existingSecret }}" (required keys: {{ join ", " .Values.secretEnv.keys }}).
+{{- if .Values.migrate.enabled }}
+Migrations ran as hook Job {{ include "velvet.fullname" . }}-migrate:
+  kubectl -n {{ .Release.Namespace }} logs job/{{ include "velvet.fullname" . }}-migrate
+{{- end }}
+{{- if .Values.cronjobs.enabled }}
+Scheduled jobs ({{ .Values.cronjobs.timeZone }}): {{ range $i, $j := .Values.cronjobs.jobs }}{{ if $i }}, {{ end }}{{ $j.name }}{{ end }}
+Run one now:
+  kubectl -n {{ .Release.Namespace }} create job --from=cronjob/{{ include "velvet.fullname" . }}-credit-reset manual-credit-reset
+{{- end }}

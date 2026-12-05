@@ -1,0 +1,12 @@
+{
+  "brands": [
+    {"id": "b_01", "name": "Kaya Cosmetics", "logo": "https://ui-avatars.com/api/?name=Kaya+Cosmetics&background=EF4444&color=fff&size=256&bold=true", "cover": "https://picsum.photos/seed/kaya/800/300", "category": "beauty", "gst": "27ABCDE1234F1Z5", "city": "Mumbai", "verified": true, "campaigns": 12, "rating": 4.6},
+    {"id": "b_02", "name": "Nomad Threads", "logo": "https://ui-avatars.com/api/?name=Nomad+Threads&background=6366F1&color=fff&size=256&bold=true", "cover": "https://picsum.photos/seed/nomad/800/300", "category": "fashion", "gst": "07XYZAB5678K2L9", "city": "Delhi", "verified": true, "campaigns": 8, "rating": 4.3},
+    {"id": "b_03", "name": "Boltride EV", "logo": "https://ui-avatars.com/api/?name=Boltride&background=10B981&color=fff&size=256&bold=true", "cover": "https://picsum.photos/seed/boltride/800/300", "category": "automotive", "gst": "29QWERT9012M3N4", "city": "Bengaluru", "verified": true, "campaigns": 5, "rating": 4.8},
+    {"id": "b_04", "name": "Umami Bowls", "logo": "https://ui-avatars.com/api/?name=Umami+Bowls&background=F59E0B&color=fff&size=256&bold=true", "cover": "https://picsum.photos/seed/umami/800/300", "category": "food", "gst": "27FOODY3456O5P6", "city": "Pune", "verified": false, "campaigns": 3, "rating": 4.1},
+    {"id": "b_05", "name": "PulseFit", "logo": "https://ui-avatars.com/api/?name=PulseFit&background=DC2626&color=fff&size=256&bold=true", "cover": "https://picsum.photos/seed/pulsefit/800/300", "category": "fitness", "gst": "36FITTT7890Q7R8", "city": "Hyderabad", "verified": true, "campaigns": 9, "rating": 4.5},
+    {"id": "b_06", "name": "Zephyr Tech", "logo": "https://ui-avatars.com/api/?name=Zephyr+Tech&background=0EA5E9&color=fff&size=256&bold=true", "cover": "https://picsum.photos/seed/zephyr/800/300", "category": "tech", "gst": "29TECHY1122S9T0", "city": "Bengaluru", "verified": true, "campaigns": 14, "rating": 4.7},
+    {"id": "b_07", "name": "Wanderloom", "logo": "https://ui-avatars.com/api/?name=Wanderloom&background=8B5CF6&color=fff&size=256&bold=true", "cover": "https://picsum.photos/seed/wanderloom/800/300", "category": "travel", "gst": "07TRAVL3344U1V2", "city": "Delhi", "verified": true, "campaigns": 6, "rating": 4.4},
+    {"id": "b_08", "name": "Little Sprout", "logo": "https://ui-avatars.com/api/?name=Little+Sprout&background=F472B6&color=fff&size=256&bold=true", "cover": "https://picsum.photos/seed/sprout/800/300", "category": "parenting", "gst": "27KIDSS5566W3X4", "city": "Mumbai", "verified": false, "campaigns": 2, "rating": 4.0}
+  ]
+}

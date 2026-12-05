@@ -1,0 +1,206 @@
+{
+	admin 127.0.0.1:2019
+	auto_https disable_redirects
+	skip_install_trust
+	pki {
+		ca velvet {
+			name "Velvet Pitch Local Plugin CA"
+			root {
+				cert /plugin/shared/ca/ca.pem
+				key /plugin/shared/ca/ca-key.pem
+			}
+		}
+	}
+	servers {
+		protocols h1 h2
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+
+(velvet_tls) {
+	tls {
+		issuer internal {
+			ca velvet
+			sign_with_root
+		}
+	}
+	header X-Velvet-Gateway "1"
+}
+
+(floci_aws) {
+	reverse_proxy floci-aws:4566 {
+		header_up Host floci-aws:4566
+		header_up X-Forwarded-Host {host}
+	}
+}
+
+(floci_az) {
+	reverse_proxy https://floci-az:4577 {
+		header_up Host {host}
+		transport http {
+			tls_insecure_skip_verify
+			tls_server_name floci-az
+		}
+	}
+}
+
+api.razorpay.com, checkout.razorpay.com, sandbox.cashfree.com, api.cashfree.com, payout-gamma.cashfree.com, payout-api.cashfree.com, cac-gamma.cashfree.com, cac-api.cashfree.com, sdk.cashfree.com {
+	import velvet_tls
+	reverse_proxy payments:4010
+}
+
+control.msg91.com, api.msg91.com {
+	import velvet_tls
+	reverse_proxy messaging:4700 {
+		header_up X-Plugin-Upstream msg91
+	}
+}
+
+api.gupshup.io {
+	import velvet_tls
+	reverse_proxy messaging:4700 {
+		header_up X-Plugin-Upstream gupshup
+	}
+}
+
+enterprise.smsgupshup.com {
+	import velvet_tls
+	reverse_proxy messaging:4700 {
+		header_up X-Plugin-Upstream gupshup-sms
+	}
+}
+
+api.resend.com {
+	import velvet_tls
+	reverse_proxy messaging:4700 {
+		header_up X-Plugin-Upstream resend
+	}
+}
+
+fcm.googleapis.com {
+	import velvet_tls
+	reverse_proxy push:4710 {
+		header_up X-Plugin-Upstream fcm
+	}
+}
+
+api.signzy.app, api-preproduction.signzy.app, signzy.tech, preproduction.signzy.tech {
+	import velvet_tls
+	reverse_proxy kyc:4720 {
+		header_up X-Plugin-Upstream signzy
+	}
+}
+
+eve.idfy.com, api.idfy.com {
+	import velvet_tls
+	reverse_proxy kyc:4720 {
+		header_up X-Plugin-Upstream idfy
+	}
+}
+
+www.instagram.com {
+	import velvet_tls
+	reverse_proxy social:4601
+}
+
+api.instagram.com {
+	import velvet_tls
+	reverse_proxy social:4602
+}
+
+graph.instagram.com {
+	import velvet_tls
+	reverse_proxy social:4603
+}
+
+graph.facebook.com {
+	import velvet_tls
+	@wa path_regexp wa ^/(v[0-9.]+/)?[0-9]+/(messages|message_templates)$
+	handle @wa {
+		reverse_proxy messaging:4700 {
+			header_up X-Plugin-Upstream meta-wa
+		}
+	}
+	handle {
+		reverse_proxy social:4604
+	}
+}
+
+accounts.google.com {
+	import velvet_tls
+	reverse_proxy social:4605
+}
+
+oauth2.googleapis.com {
+	import velvet_tls
+	@token path /token /oauth2/v4/token
+	handle @token {
+		reverse_proxy google-token-router:4609
+	}
+	handle {
+		reverse_proxy social:4606
+	}
+}
+
+www.googleapis.com {
+	import velvet_tls
+	@social path /youtube/* /upload/youtube/* /oauth2/v3/* /oauth2/v1/* /oauth2/v2/* /userinfo/*
+	@token path /oauth2/v4/token
+	@storage path /storage/* /upload/storage/* /download/storage/* /batch/storage/*
+	handle @token {
+		reverse_proxy google-token-router:4609
+	}
+	handle @social {
+		reverse_proxy social:4607
+	}
+	handle @storage {
+		reverse_proxy floci-gcp:4588
+	}
+	handle {
+		respond "plugin-gateway: no emulator for www.googleapis.com{path}" 404
+	}
+}
+
+youtubeanalytics.googleapis.com {
+	import velvet_tls
+	reverse_proxy social:4608
+}
+
+www.youtube.com, youtube.com {
+	import velvet_tls
+	reverse_proxy social:4607
+}
+
+s3.ap-south-1.amazonaws.com, s3.amazonaws.com {
+	import velvet_tls
+	import floci_aws
+}
+
+*.s3.ap-south-1.amazonaws.com {
+	import velvet_tls
+	rewrite * /{labels.4}{uri}
+	import floci_aws
+}
+
+kms.ap-south-1.amazonaws.com, email.ap-south-1.amazonaws.com, sesv2.ap-south-1.amazonaws.com, secretsmanager.ap-south-1.amazonaws.com, ssm.ap-south-1.amazonaws.com, sqs.ap-south-1.amazonaws.com, sns.ap-south-1.amazonaws.com, sts.ap-south-1.amazonaws.com, sts.amazonaws.com, scheduler.ap-south-1.amazonaws.com {
+	import velvet_tls
+	import floci_aws
+}
+
+*.blob.core.windows.net, *.vault.azure.net, *.communication.azure.com, login.microsoftonline.com {
+	import velvet_tls
+	import floci_az
+}
+
+storage.googleapis.com {
+	import velvet_tls
+	reverse_proxy floci-gcp:4588
+}
+
+cloudkms.googleapis.com, secretmanager.googleapis.com, pubsub.googleapis.com, cloudtasks.googleapis.com, iamcredentials.googleapis.com {
+	import velvet_tls
+	reverse_proxy h2c://floci-gcp:4588
+}

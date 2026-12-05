@@ -1,0 +1,22 @@
+{
+  "lifetimeCampaigns": 55,
+  "totalRevenue": 486000,
+  "timeSavedHours": 128,
+  "trustScore": 95,
+  "monthlyEarnings": [
+    {"month": "Mar", "value": 22000},
+    {"month": "Apr", "value": 34000},
+    {"month": "May", "value": 41000},
+    {"month": "Jun", "value": 38000},
+    {"month": "Jul", "value": 52000},
+    {"month": "Aug", "value": 68840},
+    {"month": "Sep", "value": 48000}
+  ],
+  "activity": [
+    {"at": "2026-09-03", "text": "Payout ₹1,500 received from Umami Bowls"},
+    {"at": "2026-09-01", "text": "Kaya Cosmetics viewed your profile"},
+    {"at": "2026-08-30", "text": "Shortlisted — Little Sprout campaign"},
+    {"at": "2026-08-27", "text": "Applied — Kaya Summer Glow"},
+    {"at": "2026-08-24", "text": "New portfolio item added"}
+  ]
+}

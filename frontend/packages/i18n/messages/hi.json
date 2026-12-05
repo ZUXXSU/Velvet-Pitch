@@ -1,0 +1,29 @@
+{
+  "nav": {
+    "dashboard": "होम",
+    "campaigns": "कैंपेन",
+    "applicants": "आवेदक",
+    "reports": "रिपोर्ट",
+    "team": "टीम",
+    "billing": "बिलिंग",
+    "notifications": "सूचनाएँ",
+    "settings": "सेटिंग्स",
+    "logout": "लॉग आउट",
+    "feed": "अवसर",
+    "search": "खोजें",
+    "pages": "मेरे पेज"
+  },
+  "common": {
+    "back": "वापस",
+    "cancel": "रद्द करें",
+    "save": "सेव करें",
+    "continue": "आगे बढ़ें",
+    "search": "खोजें",
+    "language": "भाषा"
+  },
+  "theme": {
+    "title": "रूप-रंग",
+    "light": "लाइट",
+    "dark": "डार्क"
+  }
+}

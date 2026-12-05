@@ -1,0 +1,9 @@
+{
+  "APP_ENV": "prod",
+  "API_BASE_URL": "https://velvetpitch.in",
+  "WEB_BASE_URL": "https://velvetpitch.in",
+  "USE_MOCK": false,
+  "SENTRY_DSN": "",
+  "GOOGLE_SERVER_CLIENT_ID": "",
+  "GOOGLE_IOS_CLIENT_ID": ""
+}

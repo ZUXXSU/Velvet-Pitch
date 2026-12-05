@@ -1,0 +1,8 @@
+model SiteInfo {
+  key         String   @id @default("default")
+  data        Json     @default("{}")
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("site_info")
+}

@@ -1,0 +1,99 @@
+model CreatorFollow {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  creatorId         String   @map("creator_id") @db.Uuid
+  followerUserId    String   @map("follower_user_id") @db.Uuid
+  followerCreatorId String?  @map("follower_creator_id") @db.Uuid
+  followerPageId    String?  @map("follower_page_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@unique([creatorId, followerCreatorId])
+  @@unique([creatorId, followerPageId])
+  @@index([followerCreatorId, createdAt])
+  @@index([followerPageId, createdAt])
+  @@index([creatorId, createdAt])
+  @@map("creator_follows")
+}
+
+model Story {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  creatorId    String?   @map("creator_id") @db.Uuid
+  pageId       String?   @map("page_id") @db.Uuid
+  authorUserId String    @map("author_user_id") @db.Uuid
+  mediaUrl     String    @map("media_url")
+  mediaKey     String?   @map("media_key")
+  mediaType    String    @map("media_type")
+  durationMs   Int       @default(5000) @map("duration_ms")
+  caption      String?
+  linkType     String?   @map("link_type")
+  linkId       String?   @map("link_id") @db.Uuid
+  viewsCount   Int       @default(0) @map("views_count")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  expiresAt    DateTime  @map("expires_at")
+  expiredAt    DateTime? @map("expired_at")
+  deletedAt    DateTime? @map("deleted_at")
+  isTest       Boolean   @default(false) @map("is_test")
+
+  views          StoryView[]
+  highlightItems StoryHighlightItem[]
+
+  @@index([creatorId, expiresAt])
+  @@index([pageId, expiresAt])
+  @@index([expiresAt])
+  @@map("stories")
+}
+
+model StoryView {
+  storyId      String   @map("story_id") @db.Uuid
+  viewerUserId String   @map("viewer_user_id") @db.Uuid
+  viewedAt     DateTime @default(now()) @map("viewed_at")
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, viewerUserId])
+  @@index([viewerUserId])
+  @@map("story_views")
+}
+
+model StoryHighlight {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  creatorId String?  @map("creator_id") @db.Uuid
+  pageId    String?  @map("page_id") @db.Uuid
+  title     String
+  coverUrl  String?  @map("cover_url")
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  items StoryHighlightItem[]
+
+  @@index([creatorId])
+  @@index([pageId])
+  @@map("story_highlights")
+}
+
+model StoryHighlightItem {
+  highlightId String @map("highlight_id") @db.Uuid
+  storyId     String @map("story_id") @db.Uuid
+  position    Int    @default(0)
+
+  highlight StoryHighlight @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  story     Story          @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@id([highlightId, storyId])
+  @@map("story_highlight_items")
+}
+
+model TrendingSnapshot {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  weekStart DateTime @map("week_start") @db.Date
+  kind      String
+  refKey    String   @map("ref_key")
+  rank      Int
+  score     Float
+  meta      Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([weekStart, kind, refKey])
+  @@index([weekStart, kind, rank])
+  @@map("trending_snapshots")
+}

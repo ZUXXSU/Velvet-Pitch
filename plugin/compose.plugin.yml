@@ -1,0 +1,294 @@
+include:
+  - path:
+      - plugin/cloud/compose.fragment.yml
+      - plugin/env/compose/cloud.override.yml
+    project_directory: plugin/cloud
+  - path:
+      - plugin/payments/compose.fragment.yml
+      - plugin/env/compose/payments.override.yml
+    project_directory: plugin/payments
+  - path:
+      - plugin/social/compose.fragment.yml
+      - plugin/env/compose/social.override.yml
+    project_directory: plugin/social
+  - path:
+      - plugin/messaging/compose.fragment.yml
+      - plugin/env/compose/messaging.override.yml
+    project_directory: plugin/messaging
+  - path:
+      - plugin/push/compose.fragment.yml
+      - plugin/env/compose/push.override.yml
+    project_directory: plugin/push
+  - path:
+      - plugin/kyc/compose.fragment.yml
+      - plugin/env/compose/kyc.override.yml
+    project_directory: plugin/kyc
+
+x-plugin-env: &plugin-env
+  APP_ENV: ${PLUGIN_APP_ENV:-local}
+  PLUGIN_CONSOLE_URL: ${PLUGIN_CONSOLE_URL:-http://console:4800}
+
+services:
+  console:
+    build:
+      context: plugin/console
+    restart: unless-stopped
+    profiles: [mocks, full]
+    ports:
+      - "4800:4800"
+    environment:
+      <<: *plugin-env
+      PORT: "4800"
+      CONSOLE_DATA_DIR: /data
+      NODE_EXTRA_CA_CERTS: /plugin/shared/ca/ca.pem
+    volumes:
+      - ./plugin/shared:/plugin/shared:ro
+      - console-data:/data
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      payments:
+        condition: service_started
+        required: false
+      social:
+        condition: service_started
+        required: false
+      messaging:
+        condition: service_started
+        required: false
+      push:
+        condition: service_started
+        required: false
+      kyc:
+        condition: service_started
+        required: false
+      mailpit:
+        condition: service_started
+        required: false
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4800/healthz >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  google-token-router:
+    build:
+      context: plugin/gateway/token-router
+    restart: unless-stopped
+    profiles: [mocks, full]
+    ports:
+      - "4609:4609"
+    environment:
+      <<: *plugin-env
+      PORT: "4609"
+      TOKEN_ROUTER_JWT_UPSTREAM: http://push:4710
+      TOKEN_ROUTER_DEFAULT_UPSTREAM: http://social:4606
+    depends_on:
+      push:
+        condition: service_started
+        required: false
+      social:
+        condition: service_started
+        required: false
+
+  ca-init:
+    image: alpine:3.22
+    profiles: [cloud-emu, gateway, full]
+    restart: "no"
+    working_dir: /plugin
+    volumes:
+      - ./plugin:/plugin
+    entrypoint: ["/bin/sh", "/plugin/gateway/scripts/ca-init.sh"]
+
+  caddy:
+    build:
+      context: plugin/gateway
+      dockerfile: caddy/Dockerfile
+    restart: unless-stopped
+    profiles: [gateway, full]
+    ports:
+      - "${VELVET_GATEWAY_BIND:-127.0.0.1}:443:443"
+    volumes:
+      - ./plugin/shared/ca:/plugin/shared/ca:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      ca-init:
+        condition: service_completed_successfully
+    networks:
+      default:
+        aliases:
+          - gateway.plugin.localhost
+      transparent:
+        aliases:
+          - api.razorpay.com
+          - checkout.razorpay.com
+          - sandbox.cashfree.com
+          - api.cashfree.com
+          - payout-gamma.cashfree.com
+          - payout-api.cashfree.com
+          - cac-gamma.cashfree.com
+          - cac-api.cashfree.com
+          - sdk.cashfree.com
+          - www.instagram.com
+          - api.instagram.com
+          - graph.instagram.com
+          - graph.facebook.com
+          - accounts.google.com
+          - oauth2.googleapis.com
+          - www.googleapis.com
+          - youtubeanalytics.googleapis.com
+          - www.youtube.com
+          - youtube.com
+          - control.msg91.com
+          - api.msg91.com
+          - api.gupshup.io
+          - enterprise.smsgupshup.com
+          - api.resend.com
+          - fcm.googleapis.com
+          - api.signzy.app
+          - api-preproduction.signzy.app
+          - signzy.tech
+          - preproduction.signzy.tech
+          - eve.idfy.com
+          - api.idfy.com
+          - s3.ap-south-1.amazonaws.com
+          - velvet-media.s3.ap-south-1.amazonaws.com
+          - velvet-kyc.s3.ap-south-1.amazonaws.com
+          - s3.amazonaws.com
+          - kms.ap-south-1.amazonaws.com
+          - email.ap-south-1.amazonaws.com
+          - sesv2.ap-south-1.amazonaws.com
+          - secretsmanager.ap-south-1.amazonaws.com
+          - ssm.ap-south-1.amazonaws.com
+          - sqs.ap-south-1.amazonaws.com
+          - sns.ap-south-1.amazonaws.com
+          - sts.ap-south-1.amazonaws.com
+          - sts.amazonaws.com
+          - scheduler.ap-south-1.amazonaws.com
+          - devstoreaccount1.blob.core.windows.net
+          - devstoreaccount1-keyvault.vault.azure.net
+          - velvet-local.communication.azure.com
+          - login.microsoftonline.com
+          - storage.googleapis.com
+          - cloudkms.googleapis.com
+          - secretmanager.googleapis.com
+          - pubsub.googleapis.com
+          - cloudtasks.googleapis.com
+          - iamcredentials.googleapis.com
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2019/config/ >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  coredns:
+    build:
+      context: plugin/gateway
+      dockerfile: coredns/Dockerfile
+    restart: unless-stopped
+    profiles: [gateway, full]
+    environment:
+      GATEWAY_IP: ${VELVET_GATEWAY_IP:-127.0.0.1}
+    ports:
+      - "${VELVET_GATEWAY_BIND:-127.0.0.1}:${VELVET_DNS_PORT:-53}:53/udp"
+      - "${VELVET_GATEWAY_BIND:-127.0.0.1}:${VELVET_DNS_PORT:-53}:53/tcp"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.api
+    restart: unless-stopped
+    profiles: [app]
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+      - path: ${VELVET_PLUGIN_ENV_FILE:-plugin/env/local.docker.env}
+        required: true
+      - path: ${VELVET_CLOUD_ENV_FILE:-plugin/cloud/env/aws.env}
+        required: true
+      - path: plugin/env/.generated.env
+        required: false
+    environment:
+      NODE_EXTRA_CA_CERTS: ${VELVET_CA_FILE:-/plugin/shared/ca/ca.pem}
+    volumes:
+      - ./plugin/shared:/plugin/shared:ro
+    networks:
+      - default
+      - transparent
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  glitchtip-postgres:
+    image: postgres:17
+    restart: unless-stopped
+    profiles: [obs]
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: glitchtip
+      POSTGRES_DB: glitchtip
+    volumes:
+      - glitchtip-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  glitchtip-migrate:
+    image: glitchtip/glitchtip:${GLITCHTIP_TAG:-v4.2}
+    profiles: [obs]
+    restart: "no"
+    command: ./bin/run-migrate.sh
+    environment: &glitchtip-env
+      DATABASE_URL: postgres://glitchtip:glitchtip@glitchtip-postgres:5432/glitchtip
+      REDIS_URL: redis://valkey:6379/5
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-velvet-local-glitchtip-secret-key-change-me}
+      PORT: "8000"
+      GLITCHTIP_DOMAIN: http://localhost:8030
+      DEFAULT_FROM_EMAIL: glitchtip@velvet.local
+      EMAIL_URL: smtp://mailpit:1025
+      ENABLE_USER_REGISTRATION: "true"
+      CELERY_WORKER_AUTOSCALE: "1,2"
+    depends_on:
+      glitchtip-postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  glitchtip:
+    image: glitchtip/glitchtip:${GLITCHTIP_TAG:-v4.2}
+    restart: unless-stopped
+    profiles: [obs]
+    ports:
+      - "8030:8000"
+    environment: *glitchtip-env
+    depends_on:
+      glitchtip-migrate:
+        condition: service_completed_successfully
+
+  glitchtip-worker:
+    image: glitchtip/glitchtip:${GLITCHTIP_TAG:-v4.2}
+    restart: unless-stopped
+    profiles: [obs]
+    command: ./bin/run-celery-with-beat.sh
+    environment: *glitchtip-env
+    depends_on:
+      glitchtip-migrate:
+        condition: service_completed_successfully
+
+networks:
+  transparent:
+
+volumes:
+  console-data:
+  caddy-data:
+  caddy-config:
+  glitchtip-pgdata:

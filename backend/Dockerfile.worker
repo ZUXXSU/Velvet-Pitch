@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1.7
+FROM node:24-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
+RUN corepack enable && apt-get update && apt-get install -y --no-install-recommends ca-certificates openssl && rm -rf /var/lib/apt/lists/*
+WORKDIR /repo
+
+FROM base AS build
+COPY pnpm-workspace.yaml package.json turbo.json tsconfig.base.json ./
+COPY pnpm-lock.yaml* ./
+COPY packages ./packages
+COPY backend ./backend
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile --filter @velvet/backend... ; else pnpm install --filter @velvet/backend... ; fi
+RUN pnpm --filter @velvet/shared build && pnpm --filter @velvet/backend build
+RUN pnpm --filter @velvet/backend deploy --prod --legacy /prod/backend \
+ && cp -R backend/dist /prod/backend/dist \
+ && cp -R backend/prisma /prod/backend/prisma \
+ && cp backend/prisma.config.ts /prod/backend/prisma.config.ts \
+ && if [ -d backend/templates ]; then cp -R backend/templates /prod/backend/templates; fi
+
+FROM mcr.microsoft.com/playwright:v1.65.0-noble AS runtime
+ENV NODE_ENV=production PLAYWRIGHT_BROWSERS_PATH=/ms-playwright TEMPLATES_DIR=/app/templates
+RUN apt-get update && apt-get install -y --no-install-recommends tini fonts-noto-extra fonts-noto-core fonts-noto-ui-core fonts-noto-color-emoji && rm -rf /var/lib/apt/lists/* \
+ && groupadd --system --gid 10001 velvet && useradd --system --uid 10001 --gid velvet --home /app velvet
+WORKDIR /app
+COPY --from=build --chown=velvet:velvet /prod/backend ./
+RUN chromium="$(ls -d /ms-playwright/chromium-*/chrome-linux/chrome | head -n1)" && ln -sf "$chromium" /usr/local/bin/velvet-chromium
+ENV PLAYWRIGHT_CHROMIUM_PATH=/usr/local/bin/velvet-chromium
+USER velvet
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["node", "--enable-source-maps", "--import", "./dist/instrumentation.js", "dist/worker.js"]

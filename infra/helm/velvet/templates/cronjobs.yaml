@@ -1,0 +1,61 @@
+{{- if and .Values.cronjobs.enabled .Values.worker.enabled }}
+{{- range .Values.cronjobs.jobs }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ printf "%s-%s" (include "velvet.fullname" $) .name | trunc 52 | trimSuffix "-" }}
+  labels:
+    {{- include "velvet.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: job-{{ .name }}
+spec:
+  schedule: {{ .schedule | quote }}
+  timeZone: {{ $.Values.cronjobs.timeZone | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: {{ $.Values.cronjobs.startingDeadlineSeconds }}
+  successfulJobsHistoryLimit: {{ $.Values.cronjobs.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ $.Values.cronjobs.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ $.Values.cronjobs.backoffLimit }}
+      activeDeadlineSeconds: {{ .timeoutSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "velvet.selectorLabels" (dict "root" $ "component" (printf "job-%s" .name)) | nindent 12 }}
+            {{- with $.Values.podLabels }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ include "velvet.serviceAccountName" $ }}
+          automountServiceAccountToken: {{ $.Values.serviceAccount.automountToken }}
+          {{- with $.Values.global.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- toYaml $.Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: {{ .name }}
+              image: {{ include "velvet.image" (dict "root" $ "name" $.Values.worker.image) }}
+              imagePullPolicy: {{ $.Values.global.image.pullPolicy }}
+              securityContext:
+                {{- toYaml $.Values.containerSecurityContext | nindent 16 }}
+              envFrom:
+                - configMapRef:
+                    name: {{ include "velvet.fullname" $ }}-env
+              env:
+                - name: JOB_NAME
+                  value: {{ .name | quote }}
+                - name: OTEL_SERVICE_NAME
+                  value: velvet-worker
+                {{- include "velvet.secretEnv" $ | nindent 16 }}
+              resources:
+                {{- toYaml $.Values.cronjobs.resources | nindent 16 }}
+              volumeMounts:
+                {{- include "velvet.writableMounts" $.Values.worker.writablePaths | nindent 16 }}
+          volumes:
+            {{- include "velvet.writableVolumes" $.Values.worker.writablePaths | nindent 12 }}
+{{- end }}
+{{- end }}

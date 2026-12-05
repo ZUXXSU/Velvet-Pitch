@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Social Emulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/__admin/velvet.css">
+<link rel="stylesheet" href="/__admin/ui/admin.css">
+</head>
+<body>
+<main class="shell wide">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">V</span><span class="wordmark">Velvet <b>Pitch</b></span><div><div class="title">Social emulator</div><div class="caption">Instagram · Facebook Graph · Google · YouTube</div></div></div>
+    <div class="spacer"></div>
+    <button class="stat-pill clock-pill" id="clockPill" type="button" title="Virtual clock">—</button>
+    <button class="icon-btn" id="themeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+  </header>
+  <div id="toast" class="toast" hidden></div>
+  <section id="view"></section>
+</main>
+<nav class="floating-nav" aria-label="Sections">
+  <button data-tab="overview" title="Overview" aria-label="Overview">⌂</button>
+  <button data-tab="personas" title="Personas" aria-label="Personas">☺</button>
+  <button data-tab="scenarios" title="Scenarios" aria-label="Scenarios">⚡</button>
+  <button data-tab="clock" title="Clock" aria-label="Clock">◷</button>
+  <button data-tab="requests" title="Requests" aria-label="Requests">≡</button>
+  <button data-tab="webhooks" title="Webhooks" aria-label="Webhooks">↯</button>
+  <button data-tab="tokens" title="Tokens" aria-label="Tokens">⚿</button>
+</nav>
+<script src="/__admin/ui/admin.js" type="module"></script>
+</body>
+</html>

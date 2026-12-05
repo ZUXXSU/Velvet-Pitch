@@ -1,0 +1,52 @@
+services:
+  social:
+    build:
+      context: .
+    restart: unless-stopped
+    ports:
+      - "4600-4608:4600-4608"
+    environment:
+      SOCIAL_SEED: ${SOCIAL_SEED:-velvet}
+      SOCIAL_SEED_DIR: /seed
+      SOCIAL_CLOCK: ${SOCIAL_CLOCK:-virtual}
+      SOCIAL_TIME_SCALE: ${SOCIAL_TIME_SCALE:-1}
+      SOCIAL_STATE: ${SOCIAL_STATE:-snapshot}
+      SOCIAL_STATE_FILE: /data/social-state.json
+      SOCIAL_STRICT: ${SOCIAL_STRICT:-true}
+      SOCIAL_IG_CLIENTS: ${SOCIAL_IG_CLIENTS:-plugin-ig-app:plugin-ig-secret}
+      SOCIAL_FB_CLIENTS: ${SOCIAL_FB_CLIENTS:-plugin-fb-app:plugin-fb-secret}
+      SOCIAL_GOOGLE_CLIENTS: ${SOCIAL_GOOGLE_CLIENTS:-plugin-google-client:plugin-google-secret}
+      SOCIAL_GOOGLE_AUDIENCES: ${SOCIAL_GOOGLE_AUDIENCES:-}
+      SOCIAL_YT_KEYS: ${SOCIAL_YT_KEYS:-plugin-yt-key}
+      SOCIAL_YT_QUOTA: ${SOCIAL_YT_QUOTA:-10000}
+      SOCIAL_APP_SECRET: ${SOCIAL_APP_SECRET:-plugin-ig-secret}
+      SOCIAL_BACKEND_WEBHOOK_BASE: ${SOCIAL_BACKEND_WEBHOOK_BASE:-http://host.docker.internal:8080/v1/webhooks}
+      SOCIAL_CONSOLE_URL: ${SOCIAL_CONSOLE_URL:-}
+      SOCIAL_REDIRECT_URIS: ${SOCIAL_REDIRECT_URIS:-}
+      SOCIAL_GOOGLE_UPSTREAM_JWKS: ${SOCIAL_GOOGLE_UPSTREAM_JWKS:-https://www.googleapis.com/oauth2/v3/certs}
+      SOCIAL_BUC_CALLS_PER_HOUR: ${SOCIAL_BUC_CALLS_PER_HOUR:-4800}
+      SOCIAL_APP_CALLS_PER_HOUR: ${SOCIAL_APP_CALLS_PER_HOUR:-5000}
+    volumes:
+      - ../../velvet_pitch_app/assets/mock:/seed:ro
+      - social-data:/data
+    networks:
+      default:
+        aliases:
+          - social.plugin.localhost
+          - www.instagram.com.social.plugin
+          - api.instagram.com.social.plugin
+          - graph.instagram.com.social.plugin
+          - graph.facebook.com.social.plugin
+          - accounts.google.com.social.plugin
+          - oauth2.googleapis.com.social.plugin
+          - www.googleapis.com.social.plugin
+          - youtubeanalytics.googleapis.com.social.plugin
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4600/healthz >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  social-data:

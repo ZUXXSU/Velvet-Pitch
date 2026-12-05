@@ -1,0 +1,193 @@
+{
+ "generatedBy": "tools/brand-art/build-K.mjs",
+ "totalBytes": 15874339,
+ "counts": {
+  "store": 23
+ },
+ "files": [
+  {
+   "file": "branding/kit/store/appstore_65_1_discover_1284x2778.png",
+   "w": 1284,
+   "h": 2778,
+   "bytes": 865906,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_65_2_apply_1284x2778.png",
+   "w": 1284,
+   "h": 2778,
+   "bytes": 823529,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_65_3_dashboard_1284x2778.png",
+   "w": 1284,
+   "h": 2778,
+   "bytes": 811107,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_65_4_payouts_1284x2778.png",
+   "w": 1284,
+   "h": 2778,
+   "bytes": 814037,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_65_5_profile_1284x2778.png",
+   "w": 1284,
+   "h": 2778,
+   "bytes": 776507,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_67_1_discover_1290x2796.png",
+   "w": 1290,
+   "h": 2796,
+   "bytes": 875513,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_67_2_apply_1290x2796.png",
+   "w": 1290,
+   "h": 2796,
+   "bytes": 828933,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_67_3_dashboard_1290x2796.png",
+   "w": 1290,
+   "h": 2796,
+   "bytes": 824114,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_67_4_payouts_1290x2796.png",
+   "w": 1290,
+   "h": 2796,
+   "bytes": 808227,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_67_5_profile_1290x2796.png",
+   "w": 1290,
+   "h": 2796,
+   "bytes": 785148,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_preview_poster_dark_1290x2796.png",
+   "w": 1290,
+   "h": 2796,
+   "bytes": 591342,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/appstore_preview_poster_light_1290x2796.png",
+   "w": 1290,
+   "h": 2796,
+   "bytes": 472907,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_feature_graphic_1024x500.png",
+   "w": 1024,
+   "h": 500,
+   "bytes": 307358,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_icon_512.png",
+   "w": 512,
+   "h": 512,
+   "bytes": 59238,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_phone_1_discover_1080x1920.png",
+   "w": 1080,
+   "h": 1920,
+   "bytes": 643211,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_phone_2_apply_1080x1920.png",
+   "w": 1080,
+   "h": 1920,
+   "bytes": 633410,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_phone_3_dashboard_1080x1920.png",
+   "w": 1080,
+   "h": 1920,
+   "bytes": 621690,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_phone_4_payouts_1080x1920.png",
+   "w": 1080,
+   "h": 1920,
+   "bytes": 625242,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_phone_5_profile_1080x1920.png",
+   "w": 1080,
+   "h": 1920,
+   "bytes": 588081,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_tablet10_1_discover_1600x2560.png",
+   "w": 1600,
+   "h": 2560,
+   "bytes": 1065939,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_tablet10_2_dashboard_1600x2560.png",
+   "w": 1600,
+   "h": 2560,
+   "bytes": 875509,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_tablet7_1_discover_1200x1920.png",
+   "w": 1200,
+   "h": 1920,
+   "bytes": 606484,
+   "transparent": false,
+   "group": "store"
+  },
+  {
+   "file": "branding/kit/store/play_tablet7_2_dashboard_1200x1920.png",
+   "w": 1200,
+   "h": 1920,
+   "bytes": 570907,
+   "transparent": false,
+   "group": "store"
+  }
+ ]
+}

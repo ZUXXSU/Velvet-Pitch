@@ -1,0 +1,118 @@
+model PushDevice {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  provider   String
+  platform   String
+  token      String    @unique
+  p256dh     String?
+  auth       String?
+  appVersion String?   @map("app_version")
+  locale     String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at")
+  invalidAt  DateTime? @map("invalid_at")
+
+  @@index([userId])
+  @@map("push_devices")
+}
+
+model PushPreference {
+  userId       String   @id @map("user_id") @db.Uuid
+  enabled      Boolean  @default(true)
+  categories   Json     @default("{}")
+  quietEnabled Boolean  @default(false) @map("quiet_enabled")
+  quietStart   String   @default("22:00") @map("quiet_start")
+  quietEnd     String   @default("08:00") @map("quiet_end")
+  timezone     String   @default("Asia/Kolkata")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("push_preferences")
+}
+
+model PushDelivery {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  notificationId String?  @map("notification_id") @db.Uuid
+  deviceId       String?  @map("device_id") @db.Uuid
+  category       String
+  provider       String
+  status         String
+  title          String
+  error          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([createdAt])
+  @@map("push_deliveries")
+}
+
+model SponsoredInventory {
+  kind                     String   @id
+  slotsPerDay              Int      @map("slots_per_day")
+  impressionsPerSlotPerDay Int      @map("impressions_per_slot_per_day")
+  perViewerDailyCap        Int      @default(3) @map("per_viewer_daily_cap")
+  active                   Boolean  @default(true)
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  @@map("sponsored_inventory")
+}
+
+model SponsoredDaily {
+  boostId     String   @map("boost_id") @db.Uuid
+  date        DateTime @db.Date
+  placement   String
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  conversions Int      @default(0)
+
+  @@id([boostId, date, placement])
+  @@index([date])
+  @@map("sponsored_daily")
+}
+
+model FestiveCampaign {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  key             String   @unique
+  name            String
+  theme           String   @default("custom")
+  audience        String   @default("all")
+  startsAt        DateTime @map("starts_at")
+  endsAt          DateTime @map("ends_at")
+  bannerTitle     String   @map("banner_title")
+  bannerBody      String   @map("banner_body")
+  bannerImageUrl  String?  @map("banner_image_url")
+  ctaLabel        String?  @map("cta_label")
+  ctaLink         String?  @map("cta_link")
+  accent          String
+  accentSecondary String   @map("accent_secondary")
+  emoji           String?
+  offerKey        String?  @map("offer_key")
+  priority        Int      @default(0)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([active, startsAt, endsAt])
+  @@map("festive_campaigns")
+}
+
+model ReferralPrize {
+  month String
+  rank  Int
+  gems  Int
+
+  @@id([month, rank])
+  @@map("referral_prizes")
+}
+
+model ReferralAward {
+  month     String
+  rank      Int
+  userId    String   @map("user_id") @db.Uuid
+  referrals Int
+  gems      Int
+  awardedAt DateTime @default(now()) @map("awarded_at")
+
+  @@id([month, rank])
+  @@map("referral_awards")
+}

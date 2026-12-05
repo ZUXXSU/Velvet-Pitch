@@ -1,0 +1,107 @@
+model AudienceQuality {
+  creatorId    String    @id @map("creator_id") @db.Uuid
+  score        Int
+  band         String
+  flags        String[]  @default([])
+  signals      Json      @default("{}")
+  reviewStatus String    @default("none") @map("review_status")
+  reviewNote   String?   @map("review_note")
+  reviewedById String?   @map("reviewed_by_id") @db.Uuid
+  reviewedAt   DateTime? @map("reviewed_at")
+  computedAt   DateTime  @default(now()) @map("computed_at")
+
+  @@index([reviewStatus, score])
+  @@map("audience_quality")
+}
+
+model EscrowHold {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  applicationId  String    @unique @map("application_id") @db.Uuid
+  campaignId     String    @map("campaign_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  creatorId      String    @map("creator_id") @db.Uuid
+  amountPaise    BigInt    @map("amount_paise")
+  releasedPaise  BigInt    @default(0) @map("released_paise")
+  refundedPaise  BigInt    @default(0) @map("refunded_paise")
+  status         String    @default("awaiting_funding")
+  paymentOrderId String?   @unique @map("payment_order_id") @db.Uuid
+  payoutId       String?   @map("payout_id") @db.Uuid
+  refundRef      String?   @map("refund_ref")
+  approvedAt     DateTime? @map("approved_at")
+  fundedAt       DateTime? @map("funded_at")
+  autoReleaseAt  DateTime? @map("auto_release_at")
+  releasedAt     DateTime? @map("released_at")
+  idempotencyKey String    @unique @map("idempotency_key")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  events   EscrowEvent[]
+  disputes EscrowDispute[]
+
+  @@index([brandId, status])
+  @@index([creatorId, status])
+  @@index([campaignId])
+  @@index([status, autoReleaseAt])
+  @@map("escrow_holds")
+}
+
+model EscrowEvent {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  escrowId       String   @map("escrow_id") @db.Uuid
+  kind           String
+  actorType      String   @map("actor_type")
+  actorId        String?  @map("actor_id") @db.Uuid
+  note           String?
+  amountPaise    BigInt?  @map("amount_paise")
+  idempotencyKey String?  @unique @map("idempotency_key")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  escrow EscrowHold @relation(fields: [escrowId], references: [id], onDelete: Cascade)
+
+  @@index([escrowId, createdAt])
+  @@map("escrow_events")
+}
+
+model EscrowDispute {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  escrowId          String    @map("escrow_id") @db.Uuid
+  raisedBy          String    @map("raised_by")
+  raisedById        String?   @map("raised_by_id") @db.Uuid
+  reason            String
+  details           String?
+  status            String    @default("open")
+  resolution        String?
+  creatorSharePaise BigInt?   @map("creator_share_paise")
+  note              String?
+  resolvedById      String?   @map("resolved_by_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at")
+  resolvedAt        DateTime? @map("resolved_at")
+
+  escrow EscrowHold @relation(fields: [escrowId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([escrowId])
+  @@map("escrow_disputes")
+}
+
+model BrandVerificationRequest {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  gstin          String
+  cin            String?
+  legalName      String?   @map("legal_name")
+  documents      Json      @default("[]")
+  checks         Json      @default("{}")
+  providerResult Json      @default("{}") @map("provider_result")
+  status         String    @default("pending")
+  reason         String?
+  submittedById  String?   @map("submitted_by_id") @db.Uuid
+  reviewedById   String?   @map("reviewed_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  decidedAt      DateTime? @map("decided_at")
+
+  @@index([brandId, createdAt])
+  @@index([status, createdAt])
+  @@map("brand_verification_requests")
+}

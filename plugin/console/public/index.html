@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velvet Pitch Local Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,600&display=swap">
+<link rel="preload" href="/assets/fonts/GreatVibes.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23D6277F'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3EV%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <span class="monogram" aria-hidden="true">V</span>
+    <button class="icon-btn" id="theme-btn" title="Theme" aria-label="Toggle theme"><span id="theme-icon">◐</span></button>
+    <div class="title">
+      <h1 class="brandline"><span class="wordmark">Velvet <b>Pitch</b> &middot; Local Console</span></h1>
+      <div class="caption" id="subtitle">connecting…</div>
+    </div>
+    <div class="actions">
+      <span class="pill status" id="live-pill"><span class="dot"></span><span id="live-text">Offline</span></span>
+      <button class="icon-btn ink" id="snapshot-btn" title="Snapshot all emulators" aria-label="Snapshot">⧉</button>
+      <button class="icon-btn danger" id="reset-btn" title="Reset all emulators" aria-label="Reset all">↺</button>
+    </div>
+  </header>
+
+  <section class="card health-strip" id="health-strip"></section>
+
+  <main id="view"></main>
+</div>
+
+<nav class="pill-nav" id="nav">
+  <button data-tab="timeline" class="active" title="Timeline"><span>☰</span><small>Timeline</small></button>
+  <button data-tab="otp" title="Phones and OTP"><span>✉</span><small>OTP</small></button>
+  <button data-tab="emulators" title="Emulators"><span>◎</span><small>Emulators</small></button>
+  <button data-tab="scenarios" title="Scenarios"><span>⚑</span><small>Scenarios</small></button>
+  <button data-tab="snapshots" title="Snapshots"><span>⧉</span><small>Snapshots</small></button>
+  <button data-tab="health" title="Health"><span>♥</span><small>Health</small></button>
+</nav>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-card card">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Event</h2>
+      <button class="icon-btn" id="drawer-close" aria-label="Close">✕</button>
+    </div>
+    <pre id="drawer-body"></pre>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/assets/app.js" type="module"></script>
+</body>
+</html>

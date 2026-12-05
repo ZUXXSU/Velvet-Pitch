@@ -1,0 +1,47 @@
+services:
+  payments:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: velvet-plugin/payments:local
+    restart: unless-stopped
+    environment:
+      PAYMENTS_PORT: "4010"
+      PAYMENTS_ADMIN_PORT: "4011"
+      PAYMENTS_STORE: ${PAYMENTS_STORE:-sqlite}
+      PAYMENTS_SQLITE_PATH: /data/payments.db
+      PAYMENTS_SEED_FILE: /app/seed.json
+      PAYMENTS_PUBLIC_BASE: ${PAYMENTS_PUBLIC_BASE:-http://localhost:4010}
+      PAYMENTS_BACKEND_WEBHOOK_BASE: ${PAYMENTS_BACKEND_WEBHOOK_BASE:-http://host.docker.internal:8080/v1/webhooks}
+      PAYMENTS_CONSOLE_URL: ${PAYMENTS_CONSOLE_URL:-}
+      PAYMENTS_STRICT_AUTH: ${PAYMENTS_STRICT_AUTH:-true}
+      PAYMENTS_LENIENT_VRS: ${PAYMENTS_LENIENT_VRS:-false}
+      PAYMENTS_CASHFREE_SIGNATURE_VARIANT: ${PAYMENTS_CASHFREE_SIGNATURE_VARIANT:-plain}
+      PAYMENTS_CASHFREE_AUTOCOLLECT_FORMAT: ${PAYMENTS_CASHFREE_AUTOCOLLECT_FORMAT:-json}
+      PAYMENTS_LOG_LEVEL: ${PAYMENTS_LOG_LEVEL:-info}
+    ports:
+      - "4010:4010"
+      - "4011:4011"
+    volumes:
+      - payments-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      default:
+        aliases:
+          - razorpay.plugin.local
+          - checkout-razorpay.plugin.local
+          - cashfree.plugin.local
+          - cashfree-payout.plugin.local
+          - cashfree-autocollect.plugin.local
+          - sdk-cashfree.plugin.local
+          - payments.plugin.local
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4011/_admin/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  payments-data:

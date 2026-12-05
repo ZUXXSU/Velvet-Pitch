@@ -1,0 +1,922 @@
+enum CreatorTier {
+  nano
+  micro
+  macro
+  mega
+  celebrity
+}
+
+enum CampaignType {
+  paid
+  barter
+}
+
+enum ContentType {
+  reel
+  post
+  video
+  story
+  mixed
+}
+
+enum CampaignStatus {
+  draft
+  pending_review
+  live
+  paused
+  completed
+  cancelled
+}
+
+enum ApplicationStatus {
+  applied
+  under_review
+  shortlisted
+  rejected
+  content_submitted
+  live
+  completed
+  withdrawn
+}
+
+enum BrandRole {
+  owner
+  campaign_manager
+  analyst
+  finance
+}
+
+enum CreditReason {
+  monthly_free
+  application_spend
+  refund
+  admin_adjust
+  bonus
+  purchase
+}
+
+enum KycStatus {
+  not_started
+  pending
+  verified
+  rejected
+  skipped
+}
+
+enum OnboardingStage {
+  signup
+  profile
+  complete
+}
+
+enum AccountStatus {
+  pending
+  active
+  suspended
+  deleted
+}
+
+enum InviteStatus {
+  pending
+  accepted
+  revoked
+  expired
+}
+
+enum CampaignRequestStatus {
+  new
+  in_progress
+  converted
+  rejected
+}
+
+enum ModerationStatus {
+  pending
+  allowed
+  masked
+  struck
+}
+
+enum SubmissionStatus {
+  pending
+  accepted
+  rejected
+}
+
+model Brand {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  name           String
+  legalName      String?       @map("legal_name")
+  gstin          String?       @unique
+  categoryKey    String        @map("category_key")
+  city           String?
+  state          String?
+  website        String?
+  about          String?
+  logoUrl        String?       @map("logo_url")
+  logoKey        String?       @map("logo_key")
+  coverUrl       String?       @map("cover_url")
+  coverKey       String?       @map("cover_key")
+  handles        String[]      @default([])
+  verified       Boolean       @default(false)
+  verifiedAt     DateTime?     @map("verified_at")
+  verifiedById   String?       @map("verified_by_id") @db.Uuid
+  rating         Float?
+  status         AccountStatus @default(pending)
+  billingEmail   String?       @map("billing_email")
+  billingAddress Json?         @map("billing_address")
+  stateCode      String?       @map("state_code")
+  tier           String?
+  terminatedAt   DateTime?     @map("terminated_at")
+  isTest         Boolean       @default(false) @map("is_test")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  deletedAt      DateTime?     @map("deleted_at")
+
+  category          Category              @relation(fields: [categoryKey], references: [key])
+  members           BrandMember[]
+  invites           BrandInvite[]
+  campaigns         Campaign[]
+  campaignRequests  CampaignRequest[]
+  settings          BrandSetting?
+  blockedCreators   BrandBlockedCreator[]
+  blockedByCreators CreatorBlockedBrand[]
+  invoices          Invoice[]
+  paymentOrders     PaymentOrder[]
+  discrepancies     Discrepancy[]
+  penalties         Penalty[]
+  pageAccounts      BrandPageAccount[]
+  branchRequests    BranchRequest[]
+
+  @@index([status, verified])
+  @@index([categoryKey])
+  @@map("brands")
+}
+
+model BrandMember {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  brandId      String    @map("brand_id") @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  role         BrandRole
+  invitedById  String?   @map("invited_by_id") @db.Uuid
+  joinedAt     DateTime  @default(now()) @map("joined_at")
+  lastActiveAt DateTime? @map("last_active_at")
+  removedAt    DateTime? @map("removed_at")
+
+  brand Brand @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, userId])
+  @@index([userId])
+  @@map("brand_members")
+}
+
+model BrandInvite {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  brandId        String       @map("brand_id") @db.Uuid
+  email          String
+  role           BrandRole
+  tokenHash      String       @unique @map("token_hash")
+  status         InviteStatus @default(pending)
+  invitedById    String?      @map("invited_by_id") @db.Uuid
+  sentAt         DateTime     @default(now()) @map("sent_at")
+  expiresAt      DateTime     @map("expires_at")
+  acceptedAt     DateTime?    @map("accepted_at")
+  acceptedUserId String?      @map("accepted_user_id") @db.Uuid
+  resendCount    Int          @default(0) @map("resend_count")
+
+  brand Brand @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([brandId, status])
+  @@index([email])
+  @@map("brand_invites")
+}
+
+model Creator {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  userId          String          @unique @map("user_id") @db.Uuid
+  name            String
+  handle          String          @unique
+  bio             String?
+  avatarUrl       String?         @map("avatar_url")
+  avatarKey       String?         @map("avatar_key")
+  coverUrl        String?         @map("cover_url")
+  coverKey        String?         @map("cover_key")
+  categoryKey     String          @map("category_key")
+  tier            CreatorTier     @default(nano)
+  city            String?
+  state           String?
+  cityTier        Int?            @map("city_tier")
+  followers       Int             @default(0)
+  engagementRate  Float           @default(0) @map("engagement_rate")
+  avgViews        Int             @default(0) @map("avg_views")
+  trustScore      Int?            @map("trust_score")
+  trustBand       String          @default("unverified") @map("trust_band")
+  premium         Boolean         @default(false)
+  yearsExperience Int             @default(0) @map("years_experience")
+  ratePaise       BigInt?         @map("rate_paise")
+  kycStatus       KycStatus       @default(not_started) @map("kyc_status")
+  status          AccountStatus   @default(active)
+  badgeTier       String?         @map("badge_tier")
+  terminatedAt    DateTime?       @map("terminated_at")
+  onboardingStage OnboardingStage @default(profile) @map("onboarding_stage")
+  collabs         Int             @default(0)
+  flags           String[]        @default([])
+  isMinor         Boolean         @default(false) @map("is_minor")
+  strikes         Int             @default(0)
+  isTest          Boolean         @default(false) @map("is_test")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  deletedAt       DateTime?       @map("deleted_at")
+
+  user             User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category         Category              @relation(fields: [categoryKey], references: [key])
+  contact          CreatorContact?
+  languages        CreatorLanguage[]
+  portfolio        PortfolioItem[]
+  applications     Application[]
+  wallet           CreditWallet?
+  blockedBrands    CreatorBlockedBrand[]
+  blockedBy        BrandBlockedCreator[]
+  socialAccounts   SocialAccount[]
+  profileSnapshots ProfileSnapshot[]
+  trackedPosts     TrackedPost[]
+  mediaPosts       MediaPost[]
+  trustScores      TrustScore[]
+  payoutAccounts   PayoutAccount[]
+  payouts          Payout[]
+  invoices         Invoice[]
+  kycDocuments     KycDocument[]
+  discrepancies    Discrepancy[]
+  penalties        Penalty[]
+
+  @@index([categoryKey, tier])
+  @@index([city])
+  @@index([state])
+  @@index([trustScore])
+  @@index([followers])
+  @@index([status])
+  @@map("creators")
+}
+
+model CreatorContact {
+  creatorId    String   @id @map("creator_id") @db.Uuid
+  emailEnc     String   @map("email_enc")
+  phoneEnc     String?  @map("phone_enc")
+  whatsappEnc  String?  @map("whatsapp_enc")
+  emailHash    String   @map("email_hash")
+  phoneHash    String?  @map("phone_hash")
+  whatsappHash String?  @map("whatsapp_hash")
+  emailMasked  String   @map("email_masked")
+  phoneMasked  String?  @map("phone_masked")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  creator Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([emailHash])
+  @@index([phoneHash])
+  @@index([whatsappHash])
+  @@map("creator_contact")
+}
+
+model CreatorLanguage {
+  creatorId    String @map("creator_id") @db.Uuid
+  languageCode String @map("language_code")
+
+  creator  Creator  @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [languageCode], references: [code])
+
+  @@id([creatorId, languageCode])
+  @@index([languageCode])
+  @@map("creator_languages")
+}
+
+model PortfolioItem {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  creatorId String      @map("creator_id") @db.Uuid
+  brandName String      @map("brand_name")
+  title     String
+  type      ContentType
+  coverUrl  String?     @map("cover_url")
+  coverKey  String?     @map("cover_key")
+  link      String
+  views     Int?
+  likes     Int?
+  position  Int         @default(0)
+  hiddenAt  DateTime?   @map("hidden_at")
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  creator Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, position])
+  @@map("portfolio_items")
+}
+
+model PortfolioTemplate {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  key        String   @unique
+  name       String
+  previewUrl String?  @map("preview_url")
+  accent     String
+  layout     String
+  font       String
+  active     Boolean  @default(true)
+  position   Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("portfolio_templates")
+}
+
+model Campaign {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  brandId           String         @map("brand_id") @db.Uuid
+  pageId            String?        @map("page_id") @db.Uuid
+  title             String
+  coverUrl          String?        @map("cover_url")
+  coverKey          String?        @map("cover_key")
+  type              CampaignType
+  contentType       ContentType    @map("content_type")
+  budgetPaise       BigInt?        @map("budget_paise")
+  productValuePaise BigInt?        @map("product_value_paise")
+  slots             Int
+  slotsFilled       Int            @default(0) @map("slots_filled")
+  applicantsCount   Int            @default(0) @map("applicants_count")
+  deadline          DateTime       @db.Date
+  guidelines        String         @default("")
+  guidelinesMasked  Boolean        @default(false) @map("guidelines_masked")
+  status            CampaignStatus @default(draft)
+  creditCost        Int            @default(25) @map("credit_cost")
+  managedByVelvet   Boolean        @default(false) @map("managed_by_velvet")
+  createdById       String?        @map("created_by_id") @db.Uuid
+  publishedAt       DateTime?      @map("published_at")
+  pausedAt          DateTime?      @map("paused_at")
+  closedAt          DateTime?      @map("closed_at")
+  isTest            Boolean        @default(false) @map("is_test")
+  feedScore         Float          @default(0) @map("feed_score")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+  deletedAt         DateTime?      @map("deleted_at")
+
+  brand             Brand                      @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  page              BrandPage?                 @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  savedBy           SavedCampaign[]
+  deliverables      CampaignDeliverable[]
+  criteria          CampaignCriteria?
+  criteriaTiers     CampaignCriteriaTier[]
+  criteriaLanguages CampaignCriteriaLanguage[]
+  criteriaLocations CampaignCriteriaLocation[]
+  delegation        DelegationRule?
+  request           CampaignRequest?
+  applications      Application[]
+  trackedPosts      TrackedPost[]
+  metricsDaily      CampaignMetricsDaily[]
+  invoices          Invoice[]
+  payouts           Payout[]
+  discrepancies     Discrepancy[]
+
+  @@index([brandId, status])
+  @@index([status, deadline])
+  @@index([status, publishedAt])
+  @@index([pageId, status])
+  @@index([status, feedScore])
+  @@map("campaigns")
+}
+
+model CampaignDeliverable {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  campaignId  String       @map("campaign_id") @db.Uuid
+  label       String
+  contentType ContentType? @map("content_type")
+  quantity    Int?
+  position    Int          @default(0)
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, position])
+  @@map("campaign_deliverables")
+}
+
+model CampaignCriteria {
+  campaignId    String  @id @map("campaign_id") @db.Uuid
+  categoryKey   String? @map("category_key")
+  minEngagement Float?  @map("min_engagement")
+  minFollowers  Int?    @map("min_followers")
+  anyLocation   Boolean @default(false) @map("any_location")
+
+  campaign Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryKey], references: [key])
+
+  @@index([categoryKey])
+  @@map("campaign_criteria")
+}
+
+model CampaignCriteriaTier {
+  campaignId String      @map("campaign_id") @db.Uuid
+  tier       CreatorTier
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, tier])
+  @@index([tier])
+  @@map("campaign_criteria_tiers")
+}
+
+model CampaignCriteriaLanguage {
+  campaignId   String @map("campaign_id") @db.Uuid
+  languageCode String @map("language_code")
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [languageCode], references: [code])
+
+  @@id([campaignId, languageCode])
+  @@index([languageCode])
+  @@map("campaign_criteria_languages")
+}
+
+model CampaignCriteriaLocation {
+  campaignId String @map("campaign_id") @db.Uuid
+  cityName   String @map("city_name")
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, cityName])
+  @@index([cityName])
+  @@map("campaign_criteria_locations")
+}
+
+model CampaignRequest {
+  id            String                @id @default(uuid(7)) @db.Uuid
+  brandId       String                @map("brand_id") @db.Uuid
+  requestedById String                @map("requested_by_id") @db.Uuid
+  brief         String
+  briefMasked   Boolean               @default(false) @map("brief_masked")
+  status        CampaignRequestStatus @default(new)
+  campaignId    String?               @unique @map("campaign_id") @db.Uuid
+  handledById   String?               @map("handled_by_id") @db.Uuid
+  note          String?
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  brand    Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([brandId])
+  @@map("campaign_requests")
+}
+
+model DelegationRule {
+  campaignId       String   @id @map("campaign_id") @db.Uuid
+  delegateToVelvet Boolean  @default(false) @map("delegate_to_velvet")
+  autoApprove      Boolean  @default(false) @map("auto_approve")
+  minEngagement    Float?   @map("min_engagement")
+  minFollowers     Int?     @map("min_followers")
+  minTrustScore    Int?     @map("min_trust_score")
+  updatedById      String?  @map("updated_by_id") @db.Uuid
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@map("delegation_rules")
+}
+
+model Application {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  campaignId   String            @map("campaign_id") @db.Uuid
+  creatorId    String            @map("creator_id") @db.Uuid
+  status       ApplicationStatus @default(applied)
+  note         String?
+  noteMasked   Boolean           @default(false) @map("note_masked")
+  creditCost   Int               @map("credit_cost")
+  reason       String?
+  liveLink     String?           @map("live_link")
+  autoApproved Boolean           @default(false) @map("auto_approved")
+  appliedAt    DateTime          @default(now()) @map("applied_at")
+  decidedAt    DateTime?         @map("decided_at")
+  decidedById  String?           @map("decided_by_id") @db.Uuid
+  withdrawnAt  DateTime?         @map("withdrawn_at")
+  completedAt  DateTime?         @map("completed_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  campaign      Campaign                @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  creator       Creator                 @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  events        ApplicationEvent[]
+  submissions   ApplicationSubmission[]
+  trackedPosts  TrackedPost[]
+  payout        Payout?
+  discrepancies Discrepancy[]
+  conversation  Conversation?
+  drafts        ContentDraft[]
+  boardCard     BoardCard?
+
+  @@unique([campaignId, creatorId])
+  @@index([creatorId, status])
+  @@index([campaignId, status])
+  @@index([status, appliedAt])
+  @@map("applications")
+}
+
+model ApplicationEvent {
+  id            String             @id @default(uuid(7)) @db.Uuid
+  applicationId String             @map("application_id") @db.Uuid
+  event         String
+  status        ApplicationStatus?
+  note          String?
+  actorId       String?            @map("actor_id") @db.Uuid
+  actorType     String?            @map("actor_type")
+  at            DateTime           @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, at])
+  @@map("application_events")
+}
+
+model ApplicationSubmission {
+  id            String           @id @default(uuid(7)) @db.Uuid
+  applicationId String           @map("application_id") @db.Uuid
+  url           String
+  caption       String?
+  captionMasked Boolean          @default(false) @map("caption_masked")
+  proofKey      String?          @map("proof_key")
+  status        SubmissionStatus @default(pending)
+  reviewNote    String?          @map("review_note")
+  reviewedById  String?          @map("reviewed_by_id") @db.Uuid
+  createdAt     DateTime         @default(now()) @map("created_at")
+  reviewedAt    DateTime?        @map("reviewed_at")
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+  @@map("application_submissions")
+}
+
+model CreditWallet {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  creatorId        String   @unique @map("creator_id") @db.Uuid
+  balance          Int      @default(0)
+  monthlyFree      Int      @default(100) @map("monthly_free")
+  usedThisMonth    Int      @default(0) @map("used_this_month")
+  purchasedBalance Int      @default(0) @map("purchased_balance")
+  periodStart      DateTime @map("period_start") @db.Date
+  resetsOn         DateTime @map("resets_on") @db.Date
+  version          Int      @default(0)
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  creator Creator        @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  ledger  CreditLedger[]
+
+  @@map("credit_wallets")
+}
+
+model CreditLedger {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  walletId       String       @map("wallet_id") @db.Uuid
+  delta          Int
+  reason         CreditReason
+  label          String
+  balanceAfter   Int          @map("balance_after")
+  applicationId  String?      @map("application_id") @db.Uuid
+  idempotencyKey String?      @unique @map("idempotency_key")
+  actorId        String?      @map("actor_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  wallet CreditWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, createdAt(sort: Desc)])
+  @@map("credit_ledger")
+}
+
+model ModerationItem {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  entityType  String           @map("entity_type")
+  entityId    String           @map("entity_id")
+  field       String
+  userId      String?          @map("user_id") @db.Uuid
+  originalEnc String           @map("original_enc")
+  masked      String
+  detectors   Json
+  score       Int
+  status      ModerationStatus @default(pending)
+  action      String?
+  reviewerId  String?          @map("reviewer_id") @db.Uuid
+  decidedAt   DateTime?        @map("decided_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  violations UserViolation[]
+
+  @@index([status, createdAt])
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@map("moderation_items")
+}
+
+model UserViolation {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  moderationItemId String?   @map("moderation_item_id") @db.Uuid
+  kind             String
+  strike           Int       @default(1)
+  note             String?
+  createdById      String?   @map("created_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at")
+  expiresAt        DateTime? @map("expires_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moderationItem ModerationItem? @relation(fields: [moderationItemId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("user_violations")
+}
+
+model UserSetting {
+  userId    String   @id @map("user_id") @db.Uuid
+  data      Json     @default("{}")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model BrandSetting {
+  brandId   String   @id @map("brand_id") @db.Uuid
+  data      Json     @default("{}")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  brand Brand @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@map("brand_settings")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedById String?  @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+model CreatorBlockedBrand {
+  creatorId String   @map("creator_id") @db.Uuid
+  brandId   String   @map("brand_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  creator Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  brand   Brand   @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@id([creatorId, brandId])
+  @@index([brandId])
+  @@map("creator_blocked_brands")
+}
+
+model BrandBlockedCreator {
+  brandId   String   @map("brand_id") @db.Uuid
+  creatorId String   @map("creator_id") @db.Uuid
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  brand   Brand   @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  creator Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@id([brandId, creatorId])
+  @@index([creatorId])
+  @@map("brand_blocked_creators")
+}
+
+enum PageRole {
+  owner
+  editor
+  analyst
+}
+
+enum PageKind {
+  master
+  branch
+  independent
+}
+
+enum PageStatus {
+  active
+  suspended
+  terminated
+}
+
+model BrandPage {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  slug           String     @unique
+  name           String
+  nameKey        String     @default("") @map("name_key")
+  kind           PageKind   @default(independent)
+  parentPageId   String?    @map("parent_page_id") @db.Uuid
+  status         PageStatus @default(active)
+  categoryKey    String     @map("category_key")
+  bio            String?
+  website        String?
+  logoUrl        String?    @map("logo_url")
+  logoKey        String?    @map("logo_key")
+  coverUrl       String?    @map("cover_url")
+  coverKey       String?    @map("cover_key")
+  socials        Json       @default("{}")
+  verified       Boolean    @default(false)
+  followersCount Int        @default(0) @map("followers_count")
+  isTest         Boolean    @default(false) @map("is_test")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+  deletedAt      DateTime?  @map("deleted_at")
+
+  category       Category             @relation(fields: [categoryKey], references: [key])
+  accounts       BrandPageAccount[]
+  follows        PageFollow[]
+  campaigns      Campaign[]
+  viewsDaily     BrandPageViewDaily[]
+  parent         BrandPage?           @relation("PageHierarchy", fields: [parentPageId], references: [id], onDelete: SetNull)
+  branches       BrandPage[]          @relation("PageHierarchy")
+  branchRequests BranchRequest[]      @relation("BranchRequestPage")
+  masterRequests BranchRequest[]      @relation("BranchRequestMaster")
+
+  @@index([categoryKey])
+  @@index([name])
+  @@index([nameKey])
+  @@index([parentPageId, status])
+  @@map("brand_pages")
+}
+
+model BrandPageAccount {
+  pageId    String   @map("page_id") @db.Uuid
+  brandId   String   @map("brand_id") @db.Uuid
+  role      PageRole
+  addedById String?  @map("added_by_id") @db.Uuid
+  addedAt   DateTime @default(now()) @map("added_at")
+
+  page  BrandPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  brand Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@id([pageId, brandId])
+  @@index([brandId])
+  @@map("brand_page_accounts")
+}
+
+model PageFollow {
+  pageId    String   @map("page_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  page BrandPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([pageId, userId])
+  @@index([userId, createdAt])
+  @@map("page_follows")
+}
+
+model SavedCampaign {
+  userId     String   @map("user_id") @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@id([userId, campaignId])
+  @@index([userId, createdAt])
+  @@map("saved_campaigns")
+}
+
+model BrandPageViewDaily {
+  pageId String   @map("page_id") @db.Uuid
+  date   DateTime @db.Date
+  views  Int      @default(0)
+
+  page BrandPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@id([pageId, date])
+  @@map("brand_page_views_daily")
+}
+
+enum BranchRequestStatus {
+  pending
+  approved
+  rejected
+}
+
+model BranchRequest {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  pageId        String              @map("page_id") @db.Uuid
+  masterPageId  String              @map("master_page_id") @db.Uuid
+  brandId       String              @map("brand_id") @db.Uuid
+  message       String?
+  status        BranchRequestStatus @default(pending)
+  decidedByType String?             @map("decided_by_type")
+  decidedById   String?             @map("decided_by_id") @db.Uuid
+  reason        String?
+  createdAt     DateTime            @default(now()) @map("created_at")
+  decidedAt     DateTime?           @map("decided_at")
+
+  page   BrandPage @relation("BranchRequestPage", fields: [pageId], references: [id], onDelete: Cascade)
+  master BrandPage @relation("BranchRequestMaster", fields: [masterPageId], references: [id], onDelete: Cascade)
+  brand  Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([masterPageId, status])
+  @@index([brandId, createdAt])
+  @@index([status, createdAt])
+  @@map("branch_requests")
+}
+
+model EnforcementAction {
+  id                     String    @id @default(uuid(7)) @db.Uuid
+  targetType             String    @map("target_type")
+  targetId               String    @map("target_id") @db.Uuid
+  targetName             String    @map("target_name")
+  action                 String
+  reason                 String
+  status                 String
+  requiresSecondApproval Boolean   @default(false) @map("requires_second_approval")
+  createdById            String    @map("created_by_id") @db.Uuid
+  approvedById           String?   @map("approved_by_id") @db.Uuid
+  appealable             Boolean   @default(true)
+  appealText             String?   @map("appeal_text")
+  appealStatus           String?   @map("appeal_status")
+  appealReason           String?   @map("appeal_reason")
+  appealAt               DateTime? @map("appeal_at")
+  appealDecidedAt        DateTime? @map("appeal_decided_at")
+  cascade                Json?
+  createdAt              DateTime  @default(now()) @map("created_at")
+  appliedAt              DateTime? @map("applied_at")
+
+  @@index([targetType, targetId])
+  @@index([status, createdAt])
+  @@map("enforcement_actions")
+}
+
+model Report {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  reporterId   String    @map("reporter_id") @db.Uuid
+  targetType   String    @map("target_type")
+  targetId     String    @map("target_id") @db.Uuid
+  reason       String
+  details      String?
+  evidenceUrls String[]  @default([]) @map("evidence_urls")
+  credible     Boolean   @default(true)
+  priority     String    @default("normal")
+  status       String    @default("open")
+  outcome      String?
+  note         String?
+  assigneeId   String?   @map("assignee_id") @db.Uuid
+  resolvedById String?   @map("resolved_by_id") @db.Uuid
+  dueAt        DateTime  @map("due_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  resolvedAt   DateTime? @map("resolved_at")
+
+  @@index([status, priority, dueAt])
+  @@index([targetType, targetId, status])
+  @@index([reporterId, createdAt])
+  @@map("reports")
+}
+
+model Review {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  applicationId  String    @map("application_id") @db.Uuid
+  direction      String
+  reviewerUserId String    @map("reviewer_user_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  creatorId      String    @map("creator_id") @db.Uuid
+  scores         Json
+  overall        Float
+  weight         Float     @default(1)
+  text           String?
+  replyText      String?   @map("reply_text")
+  replyAt        DateTime? @map("reply_at")
+  revealedAt     DateTime? @map("revealed_at")
+  hiddenAt       DateTime? @map("hidden_at")
+  removedAt      DateTime? @map("removed_at")
+  removedReason  String?   @map("removed_reason")
+  flagged        String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@unique([applicationId, direction])
+  @@index([brandId, direction, revealedAt])
+  @@index([creatorId, direction, revealedAt])
+  @@index([revealedAt, createdAt])
+  @@map("reviews")
+}
+
+model VerificationCandidate {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  subjectType String    @map("subject_type")
+  subjectId   String    @map("subject_id") @db.Uuid
+  tier        String
+  status      String    @default("pending")
+  snapshot    Json
+  decidedById String?   @map("decided_by_id") @db.Uuid
+  reason      String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  decidedAt   DateTime? @map("decided_at")
+
+  @@index([status, createdAt])
+  @@index([subjectType, subjectId, status])
+  @@map("verification_candidates")
+}

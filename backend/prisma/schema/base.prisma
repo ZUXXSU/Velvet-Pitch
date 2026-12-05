@@ -1,0 +1,477 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../../src/generated/prisma"
+  moduleFormat = "esm"
+  runtime      = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserKind {
+  creator
+  brand_member
+  admin
+}
+
+enum UserStatus {
+  active
+  pending
+  suspended
+  deleted
+}
+
+enum OtpChannel {
+  whatsapp
+  sms
+  email
+}
+
+enum OtpPurpose {
+  login
+  signup
+}
+
+enum NotificationType {
+  shortlisted
+  rejected
+  payout
+  credits
+  new_campaign
+  reminder
+  applicant
+  invoice
+  report
+  kyc
+  system
+  social
+}
+
+enum RoleScope {
+  admin
+  brand
+}
+
+enum JobStatus {
+  queued
+  running
+  done
+  failed
+}
+
+enum UploadPurpose {
+  avatar
+  brand_logo
+  campaign_cover
+  portfolio_cover
+  kyc_document
+  content_proof
+  post_media
+  message_attachment
+  brand_document
+  story
+}
+
+enum UploadStatus {
+  pending
+  uploaded
+  attached
+  rejected
+  deleted
+}
+
+enum DevicePlatform {
+  android
+  ios
+  web
+}
+
+enum ActorType {
+  user
+  creator
+  brand_member
+  admin
+  system
+}
+
+model User {
+  id                String     @id @default(uuid(7)) @db.Uuid
+  kind              UserKind
+  status            UserStatus @default(active)
+  name              String
+  email             String?    @unique
+  phone             String?
+  emailHash         String?    @unique @map("email_hash")
+  phoneHash         String?    @unique @map("phone_hash")
+  emailVerifiedAt   DateTime?  @map("email_verified_at")
+  phoneVerifiedAt   DateTime?  @map("phone_verified_at")
+  passwordHash      String?    @map("password_hash")
+  passwordChangedAt DateTime?  @map("password_changed_at")
+  googleSub         String?    @unique @map("google_sub")
+  avatarUrl         String?    @map("avatar_url")
+  avatarKey         String?    @map("avatar_key")
+  dateOfBirth       DateTime?  @map("date_of_birth") @db.Date
+  locale            String     @default("en")
+  mfaEnabled        Boolean    @default(false) @map("mfa_enabled")
+  mfaTotpSecretEnc  String?    @map("mfa_totp_secret_enc")
+  failedLoginCount  Int        @default(0) @map("failed_login_count")
+  lockedUntil       DateTime?  @map("locked_until")
+  lastLoginAt       DateTime?  @map("last_login_at")
+  lastActiveAt      DateTime?  @map("last_active_at")
+  terminatedAt      DateTime?  @map("terminated_at")
+  reportCredibility Float      @default(0.5) @map("report_credibility")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+  deletedAt         DateTime?  @map("deleted_at")
+
+  sessions            AuthSession[]
+  userRoles           UserRole[]
+  notifications       Notification[]
+  deviceTokens        DeviceToken[]
+  uploads             Upload[]
+  jobs                Job[]
+  webauthnCredentials WebauthnCredential[]
+  passwordResets      PasswordReset[]
+  otpChallenges       OtpChallenge[]
+  creator             Creator?
+  brandMembers        BrandMember[]
+  staffProfile        StaffProfile?
+  violations          UserViolation[]
+  settings            UserSetting?
+  consentRecords      ConsentRecord[]
+  dsrRequests         DsrRequest[]
+  erasureNotices      ErasureNotice[]
+  guardianConsents    GuardianConsent[]
+  pageFollows         PageFollow[]
+  savedCampaigns      SavedCampaign[]
+
+  @@index([kind, status])
+  @@map("users")
+}
+
+model AuthSession {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  deviceId      String?   @map("device_id")
+  clientType    String    @default("mobile") @map("client_type")
+  ip            String?
+  userAgent     String?   @map("user_agent")
+  amr           String[]  @default([])
+  mfaAt         DateTime? @map("mfa_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  lastUsedAt    DateTime  @default(now()) @map("last_used_at")
+  expiresAt     DateTime  @map("expires_at")
+  revokedAt     DateTime? @map("revoked_at")
+  revokeReason  String?   @map("revoke_reason")
+  activeBrandId String?   @map("active_brand_id") @db.Uuid
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId, revokedAt])
+  @@map("auth_sessions")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  sessionId String    @map("session_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  parentId  String?   @map("parent_id") @db.Uuid
+  usedAt    DateTime? @map("used_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  expiresAt DateTime  @map("expires_at")
+
+  session AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("refresh_tokens")
+}
+
+model OtpChallenge {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  channel      OtpChannel
+  purpose      OtpPurpose
+  targetHash   String     @map("target_hash")
+  targetMasked String     @map("target_masked")
+  codeHash     String     @map("code_hash")
+  attempts     Int        @default(0)
+  maxAttempts  Int        @default(5) @map("max_attempts")
+  userId       String?    @map("user_id") @db.Uuid
+  payloadEnc   String?    @map("payload_enc")
+  providerRef  String?    @map("provider_ref")
+  ip           String?
+  expiresAt    DateTime   @map("expires_at")
+  consumedAt   DateTime?  @map("consumed_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([targetHash, createdAt])
+  @@map("otp_challenges")
+}
+
+model PasswordReset {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  ip        String?
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_resets")
+}
+
+model WebauthnCredential {
+  id         String    @id
+  userId     String    @map("user_id") @db.Uuid
+  publicKey  Bytes     @map("public_key")
+  counter    BigInt    @default(0)
+  transports String[]  @default([])
+  deviceType String?   @map("device_type")
+  backedUp   Boolean   @default(false) @map("backed_up")
+  name       String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("webauthn_credentials")
+}
+
+model Role {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  scope       RoleScope
+  key         String
+  name        String
+  description String?
+  isSystem    Boolean   @default(false) @map("is_system")
+  version     Int       @default(1)
+  createdById String?   @map("created_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  permissions RolePermission[]
+  userRoles   UserRole[]
+
+  @@unique([scope, key])
+  @@map("roles")
+}
+
+model Permission {
+  key         String   @id
+  resource    String
+  action      String
+  label       String
+  description String
+  scopes      String[] @default([])
+  sensitive   Boolean  @default(false)
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId        String   @map("role_id") @db.Uuid
+  permissionKey String   @map("permission_key")
+  conditions    Json?
+  fields        String[] @default([])
+  inverted      Boolean  @default(false)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([roleId, permissionKey])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  roleId      String   @map("role_id") @db.Uuid
+  grantedById String?  @map("granted_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model AuditLog {
+  id         BigInt    @id @default(autoincrement())
+  ts         DateTime  @default(now())
+  actorId    String?   @map("actor_id") @db.Uuid
+  actorType  ActorType @map("actor_type")
+  actorRole  String?   @map("actor_role")
+  sessionId  String?   @map("session_id") @db.Uuid
+  ip         String?
+  userAgent  String?   @map("user_agent")
+  action     String
+  entityType String    @map("entity_type")
+  entityId   String?   @map("entity_id")
+  orgId      String?   @map("org_id") @db.Uuid
+  reasonCode String?   @map("reason_code")
+  diff       Json?
+  requestId  String?   @map("request_id")
+  prevHash   Bytes?    @map("prev_hash")
+  hash       Bytes
+
+  @@index([entityType, entityId])
+  @@index([actorId, ts])
+  @@index([action, ts])
+  @@index([ts])
+  @@map("audit_log")
+}
+
+model Notification {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
+  title     String
+  body      String
+  deepLink  String?          @map("deep_link")
+  data      Json?
+  readAt    DateTime?        @map("read_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model DeviceToken {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  token      String         @unique
+  platform   DevicePlatform
+  createdAt  DateTime       @default(now()) @map("created_at")
+  lastSeenAt DateTime       @default(now()) @map("last_seen_at")
+  invalidAt  DateTime?      @map("invalid_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+model Job {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  type       String
+  queue      String
+  status     JobStatus @default(queued)
+  ownerId    String?   @map("owner_id") @db.Uuid
+  payload    Json?
+  resultKey  String?   @map("result_key")
+  resultMeta Json?     @map("result_meta")
+  error      String?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  startedAt  DateTime? @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, createdAt])
+  @@index([status, createdAt])
+  @@map("jobs")
+}
+
+model Upload {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  purpose     UploadPurpose
+  bucket      String
+  key         String        @unique
+  contentType String        @map("content_type")
+  sizeBytes   Int           @map("size_bytes")
+  status      UploadStatus  @default(pending)
+  entityType  String?       @map("entity_type")
+  entityId    String?       @map("entity_id")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  expiresAt   DateTime      @map("expires_at")
+  attachedAt  DateTime?     @map("attached_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@index([status, createdAt])
+  @@map("uploads")
+}
+
+model IdempotencyKey {
+  id          String    @id
+  scope       String
+  userId      String?   @map("user_id") @db.Uuid
+  requestHash String    @map("request_hash")
+  statusCode  Int?      @map("status_code")
+  response    Json?
+  lockedUntil DateTime? @map("locked_until")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  expiresAt   DateTime  @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model Category {
+  key      String  @id
+  label    String
+  emoji    String
+  position Int     @default(0)
+  active   Boolean @default(true)
+
+  creators         Creator[]
+  brands           Brand[]
+  campaignCriteria CampaignCriteria[]
+  brandPages       BrandPage[]
+
+  @@map("categories")
+}
+
+model Tier {
+  key          String @id
+  label        String
+  minFollowers Int    @map("min_followers")
+  maxFollowers Int?   @map("max_followers")
+  position     Int    @default(0)
+
+  @@map("tiers")
+}
+
+model Language {
+  code     String  @id
+  label    String
+  position Int     @default(0)
+  active   Boolean @default(true)
+
+  creatorLanguages  CreatorLanguage[]
+  campaignLanguages CampaignCriteriaLanguage[]
+
+  @@map("languages")
+}
+
+model City {
+  id     String  @id @default(uuid(7)) @db.Uuid
+  name   String
+  state  String
+  tier   Int
+  active Boolean @default(true)
+
+  @@unique([name, state])
+  @@index([tier])
+  @@map("cities")
+}

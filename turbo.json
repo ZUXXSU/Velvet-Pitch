@@ -1,0 +1,88 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": [
+    ".env",
+    "tsconfig.base.json"
+  ],
+  "globalEnv": [
+    "NODE_ENV",
+    "APP_ENV",
+    "CLOUD_PROVIDER"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build",
+        "codegen"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    },
+    "codegen": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "src/generated/**",
+        "openapi/**",
+        "src/api/generated/**"
+      ]
+    },
+    "dev": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build",
+        "codegen"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build",
+        "codegen"
+      ],
+      "outputs": [
+        "coverage/**"
+      ]
+    },
+    "db:migrate": {
+      "cache": false
+    },
+    "db:seed": {
+      "cache": false
+    },
+    "test:e2e": {
+      "dependsOn": [
+        "^build",
+        "codegen"
+      ],
+      "cache": false
+    },
+    "//#build:web": {
+      "inputs": [
+        "frontend/**",
+        "!**/node_modules/**",
+        "!**/.next/**",
+        "!**/out/**",
+        "tools/build-web.mjs"
+      ],
+      "outputs": [
+        "backend/build/web/**"
+      ]
+    }
+  }
+}

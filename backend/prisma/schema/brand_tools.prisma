@@ -1,0 +1,37 @@
+model CampaignTemplate {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  brandId     String?   @map("brand_id") @db.Uuid
+  starterKey  String?   @unique @map("starter_key")
+  categoryKey String?   @map("category_key")
+  name        String
+  description String    @default("")
+  brief       Json
+  usageCount  Int       @default(0) @map("usage_count")
+  createdById String?   @map("created_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@index([brandId, deletedAt])
+  @@index([categoryKey])
+  @@map("campaign_templates")
+}
+
+model BrandAgencyGrant {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  brandId       String    @map("brand_id") @db.Uuid
+  email         String
+  userId        String?   @map("user_id") @db.Uuid
+  agencyName    String    @map("agency_name")
+  permissions   String[]  @default([])
+  invitedById   String?   @map("invited_by_id") @db.Uuid
+  createdMember Boolean   @default(false) @map("created_member")
+  revokedAt     DateTime? @map("revoked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@unique([brandId, email])
+  @@index([userId])
+  @@index([email])
+  @@map("brand_agency_grants")
+}

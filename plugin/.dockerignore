@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.turbo
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/.env
+env/.generated.env
+shared/ca/*-key.pem
+shared/ca/rootCA-key.pem
+cloud/certs/*-key.pem
+console/data

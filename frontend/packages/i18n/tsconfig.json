@@ -1,0 +1,4 @@
+{
+  "extends": "@velvet/config/tsconfig/react-library.json",
+  "include": ["src"]
+}

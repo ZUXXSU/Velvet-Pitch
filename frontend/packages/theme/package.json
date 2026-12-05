@@ -1,0 +1,24 @@
+{
+  "name": "@velvet/theme",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    ".": "./src/tokens.ts",
+    "./tokens": "./src/tokens.ts",
+    "./velvet.css": "./src/velvet.css",
+    "./glass.css": "./src/glass.css"
+  },
+  "devDependencies": {
+    "@velvet/config": "workspace:*",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

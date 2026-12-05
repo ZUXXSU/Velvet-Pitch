@@ -1,0 +1,63 @@
+model SavedSearch {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  kind           String
+  name           String
+  filters        Json      @default("{}")
+  alerts         Boolean   @default(true)
+  newCount       Int       @default(0) @map("new_count")
+  lastCheckedAt  DateTime  @default(now()) @map("last_checked_at")
+  lastNotifiedAt DateTime? @map("last_notified_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  hits SavedSearchHit[]
+
+  @@index([userId, createdAt])
+  @@index([alerts, lastCheckedAt])
+  @@map("saved_searches")
+}
+
+model SavedSearchHit {
+  savedSearchId String   @map("saved_search_id") @db.Uuid
+  targetId      String   @map("target_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  savedSearch SavedSearch @relation(fields: [savedSearchId], references: [id], onDelete: Cascade)
+
+  @@id([savedSearchId, targetId])
+  @@map("saved_search_hits")
+}
+
+model CreatorRate {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  creatorId   String   @map("creator_id") @db.Uuid
+  deliverable String
+  minPaise    BigInt   @map("min_paise")
+  maxPaise    BigInt?  @map("max_paise")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([creatorId, deliverable])
+  @@index([minPaise])
+  @@map("creator_rates")
+}
+
+model CreatorAudience {
+  creatorId  String   @id @map("creator_id") @db.Uuid
+  femalePct  Int?     @map("female_pct")
+  malePct    Int?     @map("male_pct")
+  topAgeBand String?  @map("top_age_band")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([topAgeBand])
+  @@map("creator_audiences")
+}
+
+model ShowcaseOptOut {
+  applicationId String   @map("application_id") @db.Uuid
+  side          String
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@id([applicationId, side])
+  @@map("showcase_opt_outs")
+}

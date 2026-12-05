@@ -1,0 +1,13 @@
+packages:
+  - shared
+  - payments
+  - social
+  - messaging
+  - push
+  - kyc
+  - console
+  - cloud/seed
+  - cloud/forwarder
+allowBuilds:
+  protobufjs: false
+strictDepBuilds: false

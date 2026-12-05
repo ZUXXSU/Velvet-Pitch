@@ -1,0 +1,9 @@
+{
+  "templates": [
+    {"id": "tpl_min", "name": "Minimal Mono", "preview": "https://picsum.photos/seed/tplmin/600/800", "accent": "#111827", "layout": "grid-2", "font": "Inter"},
+    {"id": "tpl_edito", "name": "Editorial", "preview": "https://picsum.photos/seed/tpledit/600/800", "accent": "#7C3AED", "layout": "hero-list", "font": "Playfair"},
+    {"id": "tpl_bold", "name": "Bold Split", "preview": "https://picsum.photos/seed/tplbold/600/800", "accent": "#DC2626", "layout": "split", "font": "Space Grotesk"},
+    {"id": "tpl_soft", "name": "Soft Pastel", "preview": "https://picsum.photos/seed/tplsoft/600/800", "accent": "#F472B6", "layout": "grid-3", "font": "DM Sans"},
+    {"id": "tpl_dark", "name": "Studio Dark", "preview": "https://picsum.photos/seed/tpldark/600/800", "accent": "#F59E0B", "layout": "grid-2", "font": "Inter"}
+  ]
+}

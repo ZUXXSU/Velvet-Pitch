@@ -1,0 +1,182 @@
+{
+ "store/play_icon_512.png": {
+  "rel": "store/play_icon_512.png",
+  "w": 512,
+  "h": 512,
+  "bytes": 6122,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play hi-res icon (opaque, full bleed)"
+ },
+ "store/play_feature_graphic_1024x500.png": {
+  "rel": "store/play_feature_graphic_1024x500.png",
+  "w": 1024,
+  "h": 500,
+  "bytes": 298876,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play feature graphic"
+ },
+ "store/appstore_67_1_discover_1290x2796.png": {
+  "rel": "store/appstore_67_1_discover_1290x2796.png",
+  "w": 1290,
+  "h": 2796,
+  "bytes": 877565,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.7in screenshot backdrop"
+ },
+ "store/appstore_67_2_apply_1290x2796.png": {
+  "rel": "store/appstore_67_2_apply_1290x2796.png",
+  "w": 1290,
+  "h": 2796,
+  "bytes": 830122,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.7in screenshot backdrop"
+ },
+ "store/appstore_67_3_dashboard_1290x2796.png": {
+  "rel": "store/appstore_67_3_dashboard_1290x2796.png",
+  "w": 1290,
+  "h": 2796,
+  "bytes": 801247,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.7in screenshot backdrop"
+ },
+ "store/appstore_67_4_payouts_1290x2796.png": {
+  "rel": "store/appstore_67_4_payouts_1290x2796.png",
+  "w": 1290,
+  "h": 2796,
+  "bytes": 823648,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.7in screenshot backdrop"
+ },
+ "store/appstore_67_5_profile_1290x2796.png": {
+  "rel": "store/appstore_67_5_profile_1290x2796.png",
+  "w": 1290,
+  "h": 2796,
+  "bytes": 786318,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.7in screenshot backdrop"
+ },
+ "store/appstore_65_1_discover_1284x2778.png": {
+  "rel": "store/appstore_65_1_discover_1284x2778.png",
+  "w": 1284,
+  "h": 2778,
+  "bytes": 867677,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.5in screenshot backdrop"
+ },
+ "store/appstore_65_3_dashboard_1284x2778.png": {
+  "rel": "store/appstore_65_3_dashboard_1284x2778.png",
+  "w": 1284,
+  "h": 2778,
+  "bytes": 787654,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.5in screenshot backdrop"
+ },
+ "store/appstore_65_2_apply_1284x2778.png": {
+  "rel": "store/appstore_65_2_apply_1284x2778.png",
+  "w": 1284,
+  "h": 2778,
+  "bytes": 824909,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.5in screenshot backdrop"
+ },
+ "store/appstore_65_4_payouts_1284x2778.png": {
+  "rel": "store/appstore_65_4_payouts_1284x2778.png",
+  "w": 1284,
+  "h": 2778,
+  "bytes": 818350,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.5in screenshot backdrop"
+ },
+ "store/appstore_65_5_profile_1284x2778.png": {
+  "rel": "store/appstore_65_5_profile_1284x2778.png",
+  "w": 1284,
+  "h": 2778,
+  "bytes": 777757,
+  "transparent": false,
+  "group": "store",
+  "use": "App Store 6.5in screenshot backdrop"
+ },
+ "store/play_phone_1_discover_1080x1920.png": {
+  "rel": "store/play_phone_1_discover_1080x1920.png",
+  "w": 1080,
+  "h": 1920,
+  "bytes": 644705,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play phone screenshot"
+ },
+ "store/play_phone_2_apply_1080x1920.png": {
+  "rel": "store/play_phone_2_apply_1080x1920.png",
+  "w": 1080,
+  "h": 1920,
+  "bytes": 634516,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play phone screenshot"
+ },
+ "store/play_phone_4_payouts_1080x1920.png": {
+  "rel": "store/play_phone_4_payouts_1080x1920.png",
+  "w": 1080,
+  "h": 1920,
+  "bytes": 628428,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play phone screenshot"
+ },
+ "store/play_phone_3_dashboard_1080x1920.png": {
+  "rel": "store/play_phone_3_dashboard_1080x1920.png",
+  "w": 1080,
+  "h": 1920,
+  "bytes": 608646,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play phone screenshot"
+ },
+ "store/play_phone_5_profile_1080x1920.png": {
+  "rel": "store/play_phone_5_profile_1080x1920.png",
+  "w": 1080,
+  "h": 1920,
+  "bytes": 589188,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play phone screenshot"
+ },
+ "store/play_tablet7_1_discover_1200x1920.png": {
+  "rel": "store/play_tablet7_1_discover_1200x1920.png",
+  "w": 1200,
+  "h": 1920,
+  "bytes": 612022,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play 7in tablet screenshot"
+ },
+ "store/play_tablet7_2_dashboard_1200x1920.png": {
+  "rel": "store/play_tablet7_2_dashboard_1200x1920.png",
+  "w": 1200,
+  "h": 1920,
+  "bytes": 557548,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play 7in tablet screenshot"
+ },
+ "store/play_tablet10_1_discover_1600x2560.png": {
+  "rel": "store/play_tablet10_1_discover_1600x2560.png",
+  "w": 1600,
+  "h": 2560,
+  "bytes": 1074082,
+  "transparent": false,
+  "group": "store",
+  "use": "Google Play 10in tablet screenshot"
+ }
+}

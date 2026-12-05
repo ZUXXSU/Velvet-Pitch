@@ -1,0 +1,31 @@
+services:
+  kyc:
+    build:
+      context: ..
+      dockerfile: kyc/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4720:4720"
+    environment:
+      APP_ENV: ${PLUGIN_APP_ENV:-local}
+      PORT: "4720"
+      PUBLIC_URL: ${KYC_PUBLIC_URL:-http://localhost:4720}
+      PLUGIN_STRICT: ${PLUGIN_STRICT:-0}
+      PLUGIN_CONSOLE_URL: ${PLUGIN_CONSOLE_URL:-http://console:4800}
+      KYC_CALLBACK_BASE: ${KYC_CALLBACK_BASE:-}
+      KYC_WEBHOOK_SECRET: ${KYC_WEBHOOK_SECRET:-local-kyc-webhook-secret}
+      KYC_ASYNC_DELAY_MS: ${KYC_ASYNC_DELAY_MS:-3000}
+      KYC_DIGILOCKER_AUTO: ${KYC_DIGILOCKER_AUTO:-}
+      KYC_SIGNZY_KEYS: ${KYC_SIGNZY_KEYS:-local-signzy-key}
+      KYC_IDFY_CREDENTIALS: ${KYC_IDFY_CREDENTIALS:-local-idfy-account:local-idfy-key}
+      KYC_DEFAULT_PAN_NAME: ${KYC_DEFAULT_PAN_NAME:-VELVET TEST USER}
+    networks:
+      default:
+        aliases:
+          - kyc.plugin.localhost
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4720/__admin/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s

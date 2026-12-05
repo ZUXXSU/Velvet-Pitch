@@ -1,0 +1,11 @@
+{
+  "team": [
+    {"id": "t_01", "name": "Ananya Iyer", "email": "ananya@kaya.com", "role": "Owner", "avatar": "https://i.pravatar.cc/200?img=25", "lastActive": "2026-09-03T09:00:00"},
+    {"id": "t_02", "name": "Rishi Sharma", "email": "rishi@kaya.com", "role": "Campaign Manager", "avatar": "https://i.pravatar.cc/200?img=8", "lastActive": "2026-09-03T08:20:00"},
+    {"id": "t_03", "name": "Meher Bhatia", "email": "meher@kaya.com", "role": "Analyst", "avatar": "https://i.pravatar.cc/200?img=42", "lastActive": "2026-09-02T19:45:00"},
+    {"id": "t_04", "name": "Kabir Menon", "email": "kabir@kaya.com", "role": "Finance", "avatar": "https://i.pravatar.cc/200?img=14", "lastActive": "2026-09-01T16:10:00"}
+  ],
+  "pendingInvites": [
+    {"email": "priya@kaya.com", "role": "Campaign Manager", "sentAt": "2026-09-02"}
+  ]
+}

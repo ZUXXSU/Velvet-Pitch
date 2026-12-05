@@ -1,0 +1,218 @@
+[
+  {
+    "id": "emptyCampaigns",
+    "path": "empty/empty_campaigns.png",
+    "px": "800x800",
+    "scene": "B-empty:campaigns"
+  },
+  {
+    "id": "emptyApplications",
+    "path": "empty/empty_applications.png",
+    "px": "800x800",
+    "scene": "B-empty:applications"
+  },
+  {
+    "id": "emptyApplicants",
+    "path": "empty/empty_applicants.png",
+    "px": "800x800",
+    "scene": "B-empty:applicants"
+  },
+  {
+    "id": "emptyNotifications",
+    "path": "empty/empty_notifications.png",
+    "px": "800x800",
+    "scene": "B-empty:notifications"
+  },
+  {
+    "id": "emptyPayouts",
+    "path": "empty/empty_payouts.png",
+    "px": "800x800",
+    "scene": "B-empty:payouts"
+  },
+  {
+    "id": "emptyInvoices",
+    "path": "empty/empty_invoices.png",
+    "px": "800x800",
+    "scene": "B-empty:invoices"
+  },
+  {
+    "id": "emptyPortfolio",
+    "path": "empty/empty_portfolio.png",
+    "px": "800x800",
+    "scene": "B-empty:portfolio"
+  },
+  {
+    "id": "emptySearch",
+    "path": "empty/empty_search.png",
+    "px": "800x800",
+    "scene": "B-empty:search"
+  },
+  {
+    "id": "errorGeneric",
+    "path": "empty/error_generic.png",
+    "px": "800x800",
+    "scene": "B-empty:error"
+  },
+  {
+    "id": "offline",
+    "path": "empty/offline.png",
+    "px": "800x800",
+    "scene": "B-empty:offline"
+  },
+  {
+    "id": "kycShield",
+    "path": "illustrations/kyc_shield.png",
+    "px": "800x800",
+    "scene": "B-illus:kyc"
+  },
+  {
+    "id": "payoutSuccess",
+    "path": "illustrations/payout_success.png",
+    "px": "800x800",
+    "scene": "B-illus:payout"
+  },
+  {
+    "id": "applySuccess",
+    "path": "illustrations/apply_success.png",
+    "px": "800x800",
+    "scene": "B-illus:apply"
+  },
+  {
+    "id": "creditsCoins",
+    "path": "illustrations/credits_coins.png",
+    "px": "800x800",
+    "scene": "B-illus:credits"
+  },
+  {
+    "id": "socialConnect",
+    "path": "illustrations/social_connect.png",
+    "px": "800x800",
+    "scene": "B-illus:social"
+  },
+  {
+    "id": "hashtagIntel",
+    "path": "illustrations/hashtag_intel.png",
+    "px": "800x800",
+    "scene": "B-illus:hashtag"
+  },
+  {
+    "id": "avatarCreatorDefault",
+    "path": "defaults/avatar_creator.png",
+    "px": "512x512",
+    "scene": "B-defaults:avatar"
+  },
+  {
+    "id": "avatarBrandDefault",
+    "path": "defaults/logo_brand.png",
+    "px": "512x512",
+    "scene": "B-defaults:brand"
+  },
+  {
+    "id": "coverCreatorDefault",
+    "path": "defaults/cover_creator.png",
+    "px": "1500x500",
+    "scene": "B-defaults:cover"
+  },
+  {
+    "id": "coverCategoryFashion",
+    "path": "covers/fashion.png",
+    "px": "1600x900",
+    "scene": "B-covers:fashion"
+  },
+  {
+    "id": "coverCategoryBeauty",
+    "path": "covers/beauty.png",
+    "px": "1600x900",
+    "scene": "B-covers:beauty"
+  },
+  {
+    "id": "coverCategoryTech",
+    "path": "covers/tech.png",
+    "px": "1600x900",
+    "scene": "B-covers:tech"
+  },
+  {
+    "id": "coverCategoryFood",
+    "path": "covers/food.png",
+    "px": "1600x900",
+    "scene": "B-covers:food"
+  },
+  {
+    "id": "coverCategoryFitness",
+    "path": "covers/fitness.png",
+    "px": "1600x900",
+    "scene": "B-covers:fitness"
+  },
+  {
+    "id": "coverCategoryTravel",
+    "path": "covers/travel.png",
+    "px": "1600x900",
+    "scene": "B-covers:travel"
+  },
+  {
+    "id": "coverCategoryGaming",
+    "path": "covers/gaming.png",
+    "px": "1600x900",
+    "scene": "B-covers:gaming"
+  },
+  {
+    "id": "coverCategoryFinance",
+    "path": "covers/finance.png",
+    "px": "1600x900",
+    "scene": "B-covers:finance"
+  },
+  {
+    "id": "coverCategoryParenting",
+    "path": "covers/parenting.png",
+    "px": "1600x900",
+    "scene": "B-covers:parenting"
+  },
+  {
+    "id": "coverCategoryAutomotive",
+    "path": "covers/automotive.png",
+    "px": "1600x900",
+    "scene": "B-covers:automotive"
+  },
+  {
+    "id": "coverCategoryLifestyle",
+    "path": "covers/lifestyle.png",
+    "px": "1600x900",
+    "scene": "B-covers:lifestyle"
+  },
+  {
+    "id": "coverCategoryEducation",
+    "path": "covers/education.png",
+    "px": "1600x900",
+    "scene": "B-covers:education"
+  },
+  {
+    "id": "templateMinimal",
+    "path": "templates/minimal.png",
+    "px": "900x1200",
+    "scene": "B-templates:minimal"
+  },
+  {
+    "id": "templateBold",
+    "path": "templates/bold.png",
+    "px": "900x1200",
+    "scene": "B-templates:bold"
+  },
+  {
+    "id": "templateEditorial",
+    "path": "templates/editorial.png",
+    "px": "900x1200",
+    "scene": "B-templates:editorial"
+  },
+  {
+    "id": "templateGrid",
+    "path": "templates/grid.png",
+    "px": "900x1200",
+    "scene": "B-templates:grid"
+  },
+  {
+    "id": "templateSplit",
+    "path": "templates/split.png",
+    "px": "900x1200",
+    "scene": "B-templates:split"
+  }
+]

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tax Invoice {{number}}</title>
+<style>{{{baseCss}}}</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="wmbar"><div class="wm"><div class="mark">V</div><div class="wordmark">Velvet <b>Pitch</b></div></div><div class="spark">✦ ♡ ✦</div></div>
+  <div class="card">
+    <div class="row between">
+      <div class="brand">
+        <div class="mark">V</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">{{supplier.legalName}}</div>
+          <div class="muted">{{supplier.address}}</div>
+          {{#if supplier.gstin}}<div class="muted">GSTIN {{supplier.gstin}}{{#if supplier.pan}} · PAN {{supplier.pan}}{{/if}}</div>{{/if}}
+        </div>
+      </div>
+      <div style="text-align:right">
+        <h1>Tax <em>Invoice</em></h1>
+        <div style="font-weight:600;margin-top:4px">{{number}}</div>
+        <div class="muted">Issued {{issuedAt}}{{#if dueAt}} · Due {{dueAt}}{{/if}}</div>
+        <div style="margin-top:6px"><span class="pill {{#if amountDue}}ink{{/if}}">{{status}}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div class="grow">
+        <div class="label">Bill to</div>
+        <div style="font-weight:600;font-size:14px">{{brandName}}</div>
+        {{#if billToAddress}}<div class="muted">{{billToAddress}}</div>{{/if}}
+        {{#if billToGstin}}<div class="muted">GSTIN {{billToGstin}}</div>{{/if}}
+      </div>
+      <dl class="kv">
+        <dt>Place of supply</dt><dd>{{placeOfSupply}}</dd>
+        <dt>SAC</dt><dd>{{sac}}</dd>
+        <dt>Reverse charge</dt><dd>{{reverseCharge}}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>#</th><th>Description</th><th>SAC</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+        {{#each lines}}
+        <tr class="avoid"><td>{{n}}</td><td>{{description}}{{#unless taxable}} <span class="pill">Reimbursement</span>{{/unless}}</td><td>{{sac}}</td><td class="num">{{quantity}}</td><td class="num">{{unit}}</td><td class="num">{{amount}}</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <table class="totals" style="margin-top:12px">
+      <tr><td>Taxable value</td><td class="num">{{taxable}}</td></tr>
+      {{#if nonTaxable}}<tr><td>Reimbursements (no GST)</td><td class="num">{{nonTaxable}}</td></tr>{{/if}}
+      {{#if cgst}}<tr><td>CGST 9%</td><td class="num">{{cgst}}</td></tr>{{/if}}
+      {{#if sgst}}<tr><td>SGST 9%</td><td class="num">{{sgst}}</td></tr>{{/if}}
+      {{#if igst}}<tr><td>IGST 18%</td><td class="num">{{igst}}</td></tr>{{/if}}
+      <tr class="grand"><td>Total</td><td class="num">{{total}}</td></tr>
+      {{#if creditApplied}}<tr><td>Credit notes applied</td><td class="num">− {{creditApplied}}</td></tr>{{/if}}
+      <tr><td><b>Amount due</b></td><td class="num"><b>{{amountDue}}</b></td></tr>
+    </table>
+    <div class="muted" style="margin-top:8px">{{totalWords}}</div>
+  </div>
+  {{#if notes}}<div class="card"><div class="label">Notes</div><div>{{notes}}</div></div>{{/if}}
+  <div class="foot">Computer-generated tax invoice under Rule 46, CGST Rules 2017 · {{supplier.legalName}} · Generated {{generatedAt}}</div>
+</div>
+</body>
+</html>

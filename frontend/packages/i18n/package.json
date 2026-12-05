@@ -1,0 +1,24 @@
+{
+  "name": "@velvet/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./messages/en.json": "./messages/en.json",
+    "./messages/hi.json": "./messages/hi.json"
+  },
+  "dependencies": {
+    "next-intl": "4.16.1"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@velvet/config": "workspace:*",
+    "@types/react": "^19.2.0",
+    "react": "19.3.1",
+    "typescript": "5.9.3"
+  }
+}

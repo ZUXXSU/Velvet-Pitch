@@ -1,0 +1,209 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "velvet chart values",
+  "type": "object",
+  "definitions": {
+    "resources": {
+      "type": "object",
+      "properties": {
+        "requests": { "type": "object" },
+        "limits": { "type": "object" }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/" },
+        "periodSeconds": { "type": "integer", "minimum": 1 },
+        "failureThreshold": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "hpa": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "minReplicas": { "type": "integer", "minimum": 1 },
+        "maxReplicas": { "type": "integer", "minimum": 1 },
+        "targetCPUUtilizationPercentage": { "type": "integer", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "pdb": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "minAvailable": { "type": ["integer", "string"] }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["enabled", "image", "replicas", "resources", "hpa", "pdb", "writablePaths"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "image": { "type": "string", "enum": ["api", "worker"] },
+        "replicas": { "type": "integer", "minimum": 0 },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "writablePaths": { "type": "array", "items": { "type": "string", "pattern": "^/" } },
+        "resources": { "$ref": "#/definitions/resources" },
+        "probes": {
+          "type": "object",
+          "properties": {
+            "startup": { "$ref": "#/definitions/probe" },
+            "liveness": { "$ref": "#/definitions/probe" },
+            "readiness": { "$ref": "#/definitions/probe" }
+          }
+        },
+        "hpa": { "$ref": "#/definitions/hpa" },
+        "pdb": { "$ref": "#/definitions/pdb" },
+        "service": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["ClusterIP", "NodePort", "LoadBalancer"] },
+            "port": { "type": "integer" }
+          }
+        },
+        "terminationGracePeriodSeconds": { "type": "integer", "minimum": 0 },
+        "extraEnv": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] } },
+        "nodeSelector": { "type": "object" },
+        "tolerations": { "type": "array" },
+        "affinity": { "type": "object" },
+        "topologySpreadConstraints": { "type": "array" }
+      }
+    }
+  },
+  "required": ["global", "env", "secretEnv", "api", "worker", "migrate", "cronjobs", "ingress"],
+  "properties": {
+    "nameOverride": { "type": "string" },
+    "fullnameOverride": { "type": "string" },
+    "global": {
+      "type": "object",
+      "required": ["image"],
+      "properties": {
+        "image": {
+          "type": "object",
+          "required": ["registry", "tag", "pullPolicy"],
+          "properties": {
+            "registry": { "type": "string" },
+            "tag": { "type": "string" },
+            "pullPolicy": { "type": "string", "enum": ["Always", "IfNotPresent", "Never"] }
+          }
+        },
+        "imagePullSecrets": { "type": "array" }
+      }
+    },
+    "env": {
+      "type": "object",
+      "required": ["NODE_ENV", "APP_ENV", "CLOUD_PROVIDER", "PUBLIC_API_URL", "PUBLIC_WEB_URL", "PUBLIC_ADMIN_URL", "CDN_URL", "QUEUE_PREFIX", "CASHFREE_ENV"],
+      "properties": {
+        "APP_ENV": { "type": "string", "enum": ["staging", "prod"] },
+        "CLOUD_PROVIDER": { "type": "string", "enum": ["aws", "azure", "gcp"] },
+        "QUEUE_PREFIX": { "const": "{velvet}" },
+        "CASHFREE_ENV": { "type": "string", "enum": ["sandbox", "production"] },
+        "OTP_PROVIDER": { "type": "string", "enum": ["msg91", "gupshup"] },
+        "KYC_PROVIDER": { "type": "string", "enum": ["cashfree", "signzy", "idfy"] },
+        "ADMIN_HOSTS": { "type": "string" },
+        "ADMIN_ALLOWED_CIDRS": { "type": "string" }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+    "secretEnv": {
+      "type": "object",
+      "required": ["existingSecret", "keys"],
+      "properties": {
+        "existingSecret": { "type": "string", "minLength": 1 },
+        "keys": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z0-9_]+$" } },
+        "optionalKeys": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z0-9_]+$" } }
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "properties": {
+        "create": { "type": "boolean" },
+        "name": { "type": "string" },
+        "annotations": { "type": "object" },
+        "automountToken": { "type": "boolean" }
+      }
+    },
+    "podLabels": { "type": "object" },
+    "podAnnotations": { "type": "object" },
+    "podSecurityContext": { "type": "object" },
+    "containerSecurityContext": { "type": "object" },
+    "api": { "$ref": "#/definitions/component" },
+    "worker": { "$ref": "#/definitions/component" },
+    "ingress": {
+      "type": "object",
+      "required": ["enabled", "hosts"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "className": { "type": "string" },
+        "annotations": { "type": "object" },
+        "hosts": {
+          "type": "object",
+          "required": ["api", "web"],
+          "properties": {
+            "api": { "type": "string" },
+            "web": { "type": "string" },
+            "admin": { "type": "string" }
+          }
+        },
+        "tls": { "type": "array" },
+        "adminIngress": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "allowListAnnotation": { "type": "string" },
+            "annotations": { "type": "object" }
+          }
+        }
+      }
+    },
+    "migrate": {
+      "type": "object",
+      "required": ["enabled", "command"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "command": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "backoffLimit": { "type": "integer", "minimum": 0 },
+        "activeDeadlineSeconds": { "type": "integer", "minimum": 60 },
+        "ttlSecondsAfterFinished": { "type": "integer", "minimum": 0 },
+        "serviceAccountName": { "type": "string" },
+        "resources": { "$ref": "#/definitions/resources" }
+      }
+    },
+    "cronjobs": {
+      "type": "object",
+      "required": ["enabled", "jobs"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "timeZone": { "type": "string" },
+        "startingDeadlineSeconds": { "type": "integer" },
+        "successfulJobsHistoryLimit": { "type": "integer" },
+        "failedJobsHistoryLimit": { "type": "integer" },
+        "backoffLimit": { "type": "integer" },
+        "resources": { "$ref": "#/definitions/resources" },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "schedule"],
+            "properties": {
+              "name": { "type": "string", "enum": ["metrics-poll", "token-refresh", "trust-nightly", "hashtag-refresh", "credit-reset", "payout-cycle", "retention-sweep"] },
+              "schedule": { "type": "string" },
+              "timeoutSeconds": { "type": "integer", "minimum": 60 },
+              "suspend": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "ingressNamespaceSelector": { "type": "object" }
+      }
+    }
+  }
+}

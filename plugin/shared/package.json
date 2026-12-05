@@ -1,0 +1,41 @@
+{
+  "name": "@velvet-plugin/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared runtime for Velvet Pitch local emulators: admin endpoints, scenarios, request log, console events, env guard, host router, HMAC, virtual clock, Google token grant and the Velvet inspector UI kit",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./google-token": {
+      "types": "./dist/google-token.d.ts",
+      "default": "./dist/google-token.js"
+    },
+    "./ui": {
+      "types": "./dist/ui.d.ts",
+      "default": "./dist/ui.js"
+    }
+  },
+  "files": [
+    "dist",
+    "gcp-dummy-sa.json"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "fastify": "^5.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,236 @@
+enum DsrType {
+  access
+  correction
+  erasure
+  grievance
+  nominate
+}
+
+enum DsrStatus {
+  open
+  in_progress
+  completed
+  rejected
+}
+
+enum IncidentSeverity {
+  low
+  medium
+  high
+  critical
+}
+
+enum IncidentStatus {
+  open
+  contained
+  notified
+  closed
+}
+
+model PrivacyNoticeVersion {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  version     String
+  locale      String    @default("en")
+  title       String    @default("Privacy Notice")
+  bodyMd      String    @map("body_md")
+  isCurrent   Boolean   @default(false) @map("is_current")
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  consentRecords ConsentRecord[]
+
+  @@unique([version, locale])
+  @@map("privacy_notice_versions")
+}
+
+model ConsentPurpose {
+  key         String  @id
+  label       String
+  description String
+  legalBasis  String  @map("legal_basis")
+  required    Boolean @default(false)
+  active      Boolean @default(true)
+  position    Int     @default(0)
+
+  records ConsentRecord[]
+
+  @@map("consent_purposes")
+}
+
+model ConsentRecord {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  purposeKey      String    @map("purpose_key")
+  noticeVersionId String?   @map("notice_version_id") @db.Uuid
+  grantedAt       DateTime  @default(now()) @map("granted_at")
+  withdrawnAt     DateTime? @map("withdrawn_at")
+  channel         String    @default("app")
+  ip              String?
+  userAgent       String?   @map("user_agent")
+  cmArtefactId    String?   @map("cm_artefact_id")
+  action          String    @default("granted")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose       ConsentPurpose        @relation(fields: [purposeKey], references: [key])
+  noticeVersion PrivacyNoticeVersion? @relation(fields: [noticeVersionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, purposeKey, createdAt])
+  @@map("consent_records")
+}
+
+model DsrRequest {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  type           DsrType
+  status         DsrStatus @default(open)
+  details        String
+  dueAt          DateTime  @map("due_at")
+  slaDueAt       DateTime? @map("sla_due_at")
+  acknowledgedAt DateTime? @map("acknowledged_at")
+  exportJobId    String?   @map("export_job_id") @db.Uuid
+  legalHold      Boolean   @default(false) @map("legal_hold")
+  evidence       Json?
+  handledById    String?   @map("handled_by_id") @db.Uuid
+  resultKey      String?   @map("result_key")
+  resolution     String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  completedAt    DateTime? @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, dueAt])
+  @@index([userId])
+  @@map("dsr_requests")
+}
+
+model RetentionPolicy {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  entity      String
+  fieldGroup  String   @map("field_group")
+  basis       String
+  ttlDays     Int      @map("ttl_days")
+  action      String   @default("erase")
+  notifyUser  Boolean  @default(false) @map("notify_user")
+  description String?
+  active      Boolean  @default(true)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([entity, fieldGroup])
+  @@map("retention_policies")
+}
+
+model ErasureNotice {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  reason       String    @default("inactivity")
+  noticeSentAt DateTime  @default(now()) @map("notice_sent_at")
+  eraseAfter   DateTime  @map("erase_after")
+  cancelledAt  DateTime? @map("cancelled_at")
+  erasedAt     DateTime? @map("erased_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([eraseAfter, erasedAt])
+  @@map("erasure_notices")
+}
+
+model GuardianConsent {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  childUserId        String    @map("child_user_id") @db.Uuid
+  guardianName       String    @map("guardian_name")
+  relationship       String
+  verificationMethod String    @map("verification_method")
+  guardianUserId     String?   @map("guardian_user_id") @db.Uuid
+  guardianEmailEnc   String?   @map("guardian_email_enc")
+  guardianPhoneEnc   String?   @map("guardian_phone_enc")
+  artefactRef        String?   @map("artefact_ref")
+  status             String    @default("pending")
+  verifiedAt         DateTime? @map("verified_at")
+  verifiedById       String?   @map("verified_by_id") @db.Uuid
+  rejectReason       String?   @map("reject_reason")
+  revokedAt          DateTime? @map("revoked_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  child User @relation(fields: [childUserId], references: [id], onDelete: Cascade)
+
+  @@index([childUserId, status])
+  @@map("guardian_consents")
+}
+
+model SecurityIncident {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  title              String
+  summary            String
+  severity           IncidentSeverity
+  status             IncidentStatus   @default(open)
+  scope              Json?
+  principalsAffected Int?             @map("principals_affected")
+  detectedAt         DateTime         @map("detected_at")
+  certin6hAt         DateTime?        @map("certin_6h_at")
+  boardInitialAt     DateTime?        @map("board_initial_at")
+  board72hAt         DateTime?        @map("board_72h_at")
+  usersNotifiedAt    DateTime?        @map("users_notified_at")
+  dataCategories     String[]         @default([]) @map("data_categories")
+  affectedUserIds    String[]         @default([]) @map("affected_user_ids")
+  consequences       String?
+  mitigation         String?
+  userActions        String?          @map("user_actions")
+  resolvedAt         DateTime?        @map("resolved_at")
+  updatedById        String?          @map("updated_by_id") @db.Uuid
+  deletedAt          DateTime?        @map("deleted_at")
+  createdById        String?          @map("created_by_id") @db.Uuid
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  @@index([status, detectedAt])
+  @@map("security_incidents")
+}
+
+model Processor {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  name           String    @unique
+  purpose        String
+  country        String
+  dataCategories String[]  @default([]) @map("data_categories")
+  dpaStatus      String    @default("pending") @map("dpa_status")
+  dpaSignedAt    DateTime? @map("dpa_signed_at")
+  notes          String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@map("processors")
+}
+
+model LegalHold {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  entityType  String   @map("entity_type")
+  reason      String
+  holdUntil   DateTime @map("hold_until")
+  dsrId       String?  @map("dsr_id") @db.Uuid
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([holdUntil])
+  @@map("legal_holds")
+}
+
+model RetentionLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  policyKey  String?  @map("policy_key")
+  action     String
+  userId     String?  @map("user_id") @db.Uuid
+  entityType String?  @map("entity_type")
+  entityId   String?  @map("entity_id")
+  count      Int      @default(0)
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([userId])
+  @@map("retention_logs")
+}

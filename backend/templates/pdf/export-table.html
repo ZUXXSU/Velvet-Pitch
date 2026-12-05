@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<style>{{{baseCss}}} td, th { font-size: 9.5px; padding: 6px 8px; } thead { display: table-header-group; } tr { break-inside: avoid; }</style>
+</head>
+<body>
+<div class="canvas plain">
+  <div class="wmbar"><div class="wm"><div class="mark">V</div><div class="wordmark">Velvet <b>Pitch</b></div></div><div class="spark">✦ ♡ ✦</div></div>
+  <div class="row between" style="align-items:center;margin-bottom:12px">
+    <div class="brand"><div class="mark">V</div><div><h2 style="margin:0">{{title}}</h2><div class="muted">{{subtitle}}</div></div></div>
+    <span class="pill">Generated {{generatedAt}}</span>
+  </div>
+  <table>
+    <thead><tr>{{#each columns}}<th>{{this}}</th>{{/each}}</tr></thead>
+    <tbody>{{#each rows}}<tr>{{#each cells}}<td>{{this}}</td>{{/each}}</tr>{{else}}<tr><td class="muted">No rows</td></tr>{{/each}}</tbody>
+  </table>
+  <div class="foot">Confidential · Velvet Pitch</div>
+</div>
+</body>
+</html>

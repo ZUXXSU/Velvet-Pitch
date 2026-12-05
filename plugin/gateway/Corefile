@@ -1,0 +1,34 @@
+. {
+    hosts {
+        {$GATEWAY_IP} api.razorpay.com checkout.razorpay.com
+        {$GATEWAY_IP} sandbox.cashfree.com api.cashfree.com payout-gamma.cashfree.com payout-api.cashfree.com cac-gamma.cashfree.com cac-api.cashfree.com sdk.cashfree.com
+        {$GATEWAY_IP} www.instagram.com api.instagram.com graph.instagram.com graph.facebook.com
+        {$GATEWAY_IP} accounts.google.com oauth2.googleapis.com www.googleapis.com youtubeanalytics.googleapis.com www.youtube.com youtube.com
+        {$GATEWAY_IP} control.msg91.com api.msg91.com api.gupshup.io enterprise.smsgupshup.com api.resend.com
+        {$GATEWAY_IP} fcm.googleapis.com
+        {$GATEWAY_IP} api.signzy.app api-preproduction.signzy.app signzy.tech preproduction.signzy.tech eve.idfy.com api.idfy.com
+        {$GATEWAY_IP} s3.ap-south-1.amazonaws.com s3.amazonaws.com kms.ap-south-1.amazonaws.com email.ap-south-1.amazonaws.com sesv2.ap-south-1.amazonaws.com
+        {$GATEWAY_IP} secretsmanager.ap-south-1.amazonaws.com ssm.ap-south-1.amazonaws.com sqs.ap-south-1.amazonaws.com sns.ap-south-1.amazonaws.com
+        {$GATEWAY_IP} sts.ap-south-1.amazonaws.com sts.amazonaws.com scheduler.ap-south-1.amazonaws.com
+        {$GATEWAY_IP} login.microsoftonline.com
+        {$GATEWAY_IP} storage.googleapis.com cloudkms.googleapis.com secretmanager.googleapis.com pubsub.googleapis.com cloudtasks.googleapis.com iamcredentials.googleapis.com
+        ttl 30
+        reload 0
+        fallthrough
+    }
+    template IN A s3.ap-south-1.amazonaws.com blob.core.windows.net vault.azure.net communication.azure.com {
+        match "^[a-z0-9-]+\.(s3\.ap-south-1\.amazonaws\.com|blob\.core\.windows\.net|vault\.azure\.net|communication\.azure\.com)\.$"
+        answer "{{ .Name }} 30 IN A {$GATEWAY_IP}"
+        fallthrough
+    }
+    template IN AAAA s3.ap-south-1.amazonaws.com blob.core.windows.net vault.azure.net communication.azure.com {
+        match "^[a-z0-9-]+\.(s3\.ap-south-1\.amazonaws\.com|blob\.core\.windows\.net|vault\.azure\.net|communication\.azure\.com)\.$"
+        rcode NOERROR
+        fallthrough
+    }
+    forward . 1.1.1.1 8.8.8.8
+    cache 30
+    health :8080
+    errors
+    log
+}

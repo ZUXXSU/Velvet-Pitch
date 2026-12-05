@@ -1,0 +1,56 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 10
+    groups:
+      nestjs:
+        patterns: ["@nestjs/*"]
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
+      next-react:
+        patterns: ["next", "react", "react-dom", "@types/react*"]
+      cloud-sdks:
+        patterns: ["@aws-sdk/*", "@azure/*", "@google-cloud/*"]
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: pub
+    directory: /velvet_pitch_app
+    schedule:
+      interval: weekly
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directories:
+      - /backend
+      - /infra/gcp/scanner
+    schedule:
+      interval: weekly
+      timezone: Asia/Kolkata
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Kolkata
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: terraform
+    directories:
+      - /infra/aws/stack
+      - /infra/aws/bootstrap
+      - /infra/azure/stack
+      - /infra/azure/bootstrap
+      - /infra/gcp/stack
+      - /infra/gcp/bootstrap
+    schedule:
+      interval: weekly
+      timezone: Asia/Kolkata
+    groups:
+      providers:
+        patterns: ["*"]

@@ -1,0 +1,29 @@
+services:
+  push:
+    build:
+      context: ..
+      dockerfile: push/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4710:4710"
+    environment:
+      APP_ENV: ${PLUGIN_APP_ENV:-local}
+      PORT: "4710"
+      PUBLIC_URL: ${PUSH_PUBLIC_URL:-http://localhost:4710}
+      PLUGIN_STRICT: ${PLUGIN_STRICT:-0}
+      PLUGIN_CONSOLE_URL: ${PLUGIN_CONSOLE_URL:-http://console:4800}
+      FCM_PROJECT_IDS: ${FCM_PROJECT_IDS:-}
+      GOOGLE_SA_KEY_FILES: ${GOOGLE_SA_KEY_FILES:-}
+      PUSH_RELAY_TO_REAL: ${PUSH_RELAY_TO_REAL:-0}
+      PUSH_RELAY_SA_FILE: ${PUSH_RELAY_SA_FILE:-}
+      PUSH_RELAY_PROJECT_ID: ${PUSH_RELAY_PROJECT_ID:-}
+    networks:
+      default:
+        aliases:
+          - push.plugin.localhost
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4710/__admin/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s

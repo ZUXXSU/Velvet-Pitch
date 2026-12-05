@@ -1,0 +1,21 @@
+services:
+  floci-aws:
+    profiles: [cloud-emu, full]
+  floci-az-artemis:
+    profiles: [cloud-emu, full]
+  floci-az:
+    profiles: [cloud-emu, full]
+  floci-gcp:
+    profiles: [cloud-emu, full]
+  cloud-seed:
+    profiles: [cloud-emu, full]
+    environment:
+      APP_ENV: ${PLUGIN_APP_ENV:-local}
+  az-mail-forwarder:
+    profiles: [cloud-emu, full]
+    environment:
+      APP_ENV: ${PLUGIN_APP_ENV:-local}
+  mailpit:
+    profiles: [cloud-emu, mocks, full]
+    environment:
+      MP_WEBHOOK_URL: ${PLUGIN_CONSOLE_URL:-http://console:4800}/ingest/mailpit

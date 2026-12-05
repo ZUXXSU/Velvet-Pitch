@@ -1,0 +1,249 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+  TOFU_VERSION: "1.10.7"
+  TFLINT_VERSION: "v0.59.1"
+  FLUTTER_VERSION: "3.44.x"
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      node: ${{ steps.filter.outputs.node }}
+      flutter: ${{ steps.filter.outputs.flutter }}
+      infra: ${{ steps.filter.outputs.infra }}
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - id: filter
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad
+        with:
+          filters: |
+            node:
+              - 'backend/**'
+              - 'frontend/**'
+              - 'packages/**'
+              - 'tools/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+            backend:
+              - 'backend/**'
+              - 'packages/shared/**'
+            flutter:
+              - 'velvet_pitch_app/**'
+            infra:
+              - 'infra/**'
+              - '.github/workflows/ci.yml'
+
+  node:
+    needs: changes
+    if: needs.changes.outputs.node == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    env:
+      TURBO_TELEMETRY_DISABLED: "1"
+      TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint, typecheck and test affected packages
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] || { [ -n "$TURBO_SCM_BASE" ] && [ "$TURBO_SCM_BASE" != "0000000000000000000000000000000000000000" ]; }; then
+            pnpm turbo run lint typecheck test --affected
+          else
+            pnpm turbo run lint typecheck test
+          fi
+
+  openapi-drift:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Regenerate OpenAPI spec and clients
+        run: pnpm --filter @velvet/backend run openapi:generate
+      - name: Fail on drift
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            git --no-pager diff --stat
+            echo "::error::OpenAPI spec or generated clients are out of date. Run 'pnpm --filter @velvet/backend run openapi:generate' and commit."
+            exit 1
+          fi
+
+  flutter:
+    needs: changes
+    if: needs.changes.outputs.flutter == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: velvet_pitch_app
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+
+  infra:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [aws, azure, gcp]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - uses: terraform-linters/setup-tflint@ae78205cfffec9e8d93fd2b3115c7e9d3166d4b6
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+      - name: tofu fmt
+        run: tofu fmt -check -recursive -diff infra/${{ matrix.cloud }} infra/modules
+      - name: tofu validate
+        run: |
+          set -euo pipefail
+          for dir in infra/${{ matrix.cloud }}/bootstrap infra/${{ matrix.cloud }}/stack; do
+            echo "::group::validate $dir"
+            tofu -chdir="$dir" init -backend=false -input=false -no-color
+            tofu -chdir="$dir" validate -no-color
+            echo "::endgroup::"
+          done
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --recursive --chdir=infra/${{ matrix.cloud }} --minimum-failure-severity=error
+      - name: trivy config
+        uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
+        with:
+          scan-type: config
+          scan-ref: infra/${{ matrix.cloud }}
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+          skip-dirs: "**/.terraform"
+      - name: Contract outputs check
+        run: |
+          set -euo pipefail
+          expected="admin_url api_url app_env app_secret_refs cdn_url deploy_identity dns_records dns_validation_records image_registry migrate_job_name platform web_url"
+          actual=$(grep -hoE '^output "[a-z_]+"' infra/${{ matrix.cloud }}/stack/*.tf | sed -E 's/output "([a-z_]+)"/\1/' | sort | tr '\n' ' ' | sed 's/ $//')
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::infra/${{ matrix.cloud }}/stack outputs differ from infra/contract/outputs.md"
+            echo "expected: $expected"
+            echo "actual:   $actual"
+            exit 1
+          fi
+          for m in registry secrets certs migrate; do
+            grep -qE "^module \"$m\"" infra/${{ matrix.cloud }}/stack/*.tf || { echo "::error::module.$m missing in infra/${{ matrix.cloud }}/stack"; exit 1; }
+          done
+      - name: Production never references plugin/
+        run: |
+          if grep -rIl --exclude-dir=.terraform --exclude='*.md' -E '(^|[^a-z_-])plugin/' infra/${{ matrix.cloud }} infra/modules; then
+            echo "::error::infra must not reference plugin/"
+            exit 1
+          fi
+
+  helm:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - run: helm lint infra/helm/velvet --strict
+      - run: helm template velvet infra/helm/velvet --namespace velvet > /tmp/velvet-rendered.yaml
+      - uses: aquasecurity/trivy-action@b6643a29fecd7f34b3597bc6acb0a98b03d33ff8
+        with:
+          scan-type: config
+          scan-ref: infra/helm/velvet
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  env-schema:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - run: python3 -c "import json,sys; json.load(open('infra/contract/env.schema.json'))"
+
+  e2e-plugin:
+    needs: [node]
+    if: always() && (needs.node.result == 'success' || needs.node.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - id: detect
+        run: |
+          if [ -f plugin/compose.plugin.yml ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "plugin/ not present; e2e-plugin skipped" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.detect.outputs.present == 'true'
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - if: steps.detect.outputs.present == 'true'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - if: steps.detect.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.detect.outputs.present == 'true'
+        name: Boot stack with plugin emulators
+        run: docker compose -f docker-compose.yml -f plugin/compose.plugin.yml up -d --build --wait
+      - if: steps.detect.outputs.present == 'true'
+        name: Run e2e suites
+        run: pnpm turbo run test:e2e
+      - if: always() && steps.detect.outputs.present == 'true'
+        name: Collect logs
+        run: docker compose -f docker-compose.yml -f plugin/compose.plugin.yml logs --no-color > e2e-compose.log || true
+      - if: always() && steps.detect.outputs.present == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: e2e-compose-log
+          path: e2e-compose.log
+          retention-days: 7
+      - if: always() && steps.detect.outputs.present == 'true'
+        run: docker compose -f docker-compose.yml -f plugin/compose.plugin.yml down -v

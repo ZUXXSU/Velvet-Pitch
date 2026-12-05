@@ -1,0 +1,8 @@
+services:
+  kyc:
+    profiles: [mocks, full]
+    environment:
+      PLUGIN_CONSOLE_URL: ${PLUGIN_CONSOLE_URL:-http://console:4800}
+      KYC_CALLBACK_BASE: ${KYC_CALLBACK_BASE:-http://host.docker.internal:8080}
+    extra_hosts:
+      - host.docker.internal:host-gateway

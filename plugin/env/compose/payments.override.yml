@@ -1,0 +1,10 @@
+services:
+  payments:
+    profiles: [mocks, full]
+    environment:
+      APP_ENV: ${PLUGIN_APP_ENV:-local}
+      PLUGIN_CONSOLE_URL: ${PLUGIN_CONSOLE_URL:-http://console:4800}
+      PAYMENTS_CONSOLE_URL: ${PAYMENTS_CONSOLE_URL:-http://console:4800}
+      PAYMENTS_BACKEND_WEBHOOK_BASE: ${PAYMENTS_BACKEND_WEBHOOK_BASE:-http://host.docker.internal:8080/v1/webhooks}
+    extra_hosts:
+      - host.docker.internal:host-gateway

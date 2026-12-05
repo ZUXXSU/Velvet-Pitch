@@ -1,0 +1,23 @@
+{
+  "name": "@velvet-plugin/kyc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local emulator for the Signzy and IDfy KYC APIs used by the Velvet Pitch backend: PAN, PAN-Aadhaar link, bank account, GSTIN and DigiLocker",
+  "type": "module",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@velvet-plugin/shared": "file:../shared"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

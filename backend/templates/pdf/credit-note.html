@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Credit Note {{number}}</title>
+<style>{{{baseCss}}}</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="wmbar"><div class="wm"><div class="mark">V</div><div class="wordmark">Velvet <b>Pitch</b></div></div><div class="spark">✦ ♡ ✦</div></div>
+  <div class="card">
+    <div class="row between">
+      <div class="brand">
+        <div class="mark">V</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">{{supplier.legalName}}</div>
+          <div class="muted">{{supplier.address}}</div>
+          {{#if supplier.gstin}}<div class="muted">GSTIN {{supplier.gstin}}</div>{{/if}}
+        </div>
+      </div>
+      <div style="text-align:right">
+        <h1>Credit <em>Note</em></h1>
+        <div style="font-weight:600;margin-top:4px">{{number}}</div>
+        <div class="muted">Issued {{issuedAt}}</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div class="grow">
+        <div class="label">Issued to</div>
+        <div style="font-weight:600;font-size:14px">{{brandName}}</div>
+        {{#if billToAddress}}<div class="muted">{{billToAddress}}</div>{{/if}}
+        {{#if billToGstin}}<div class="muted">GSTIN {{billToGstin}}</div>{{/if}}
+      </div>
+      {{#if originalInvoice}}
+      <dl class="kv"><dt>Against invoice</dt><dd>{{originalInvoice.number}}</dd><dt>Invoice date</dt><dd>{{originalInvoice.issuedAt}}</dd></dl>
+      {{/if}}
+    </div>
+  </div>
+  <div class="card">
+    <div class="label">Reason</div>
+    <div style="margin-bottom:12px">{{reason}}</div>
+    <table class="totals">
+      <tr><td>Taxable value</td><td class="num">{{taxable}}</td></tr>
+      {{#if cgst}}<tr><td>CGST</td><td class="num">{{cgst}}</td></tr>{{/if}}
+      {{#if sgst}}<tr><td>SGST</td><td class="num">{{sgst}}</td></tr>{{/if}}
+      {{#if igst}}<tr><td>IGST</td><td class="num">{{igst}}</td></tr>{{/if}}
+      <tr class="grand"><td>Credit total</td><td class="num">{{total}}</td></tr>
+    </table>
+    <div class="muted" style="margin-top:8px">{{totalWords}}</div>
+  </div>
+  <div class="foot">Credit note under section 34, CGST Act 2017 · Generated {{generatedAt}}</div>
+</div>
+</body>
+</html>

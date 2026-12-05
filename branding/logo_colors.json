@@ -1,0 +1,12 @@
+{
+  "background": "#D6277F",
+  "glyph": "#FFFFFF",
+  "star": "#FFD76A",
+  "wordmark": {
+    "light": ["#D6277F", "#8E1559"],
+    "dark": ["#FF7DB8", "#FFC2DD"]
+  },
+  "dark": { "disc": "#D6277F", "ring": "#FF8DC2", "surface": "#2B0E24" },
+  "mono": "#000000",
+  "themeColor": "#D6277F"
+}

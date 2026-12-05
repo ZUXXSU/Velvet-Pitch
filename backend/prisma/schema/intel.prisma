@@ -1,0 +1,422 @@
+enum SocialPlatform {
+  instagram
+  youtube
+}
+
+enum SocialAccountStatus {
+  active
+  reauth_required
+  disconnected
+}
+
+enum TrackedPostStatus {
+  pending
+  tracking
+  completed
+  failed
+  unmatched
+}
+
+enum TrustBand {
+  excellent
+  good
+  review
+  high_risk
+  unverified
+}
+
+model SocialAccount {
+  id                String              @id @default(uuid(7)) @db.Uuid
+  creatorId         String              @map("creator_id") @db.Uuid
+  platform          SocialPlatform
+  username          String
+  externalId        String?             @map("external_id")
+  connected         Boolean             @default(false)
+  status            SocialAccountStatus @default(disconnected)
+  followers         Int?
+  following         Int?
+  mediaCount        Int?                @map("media_count")
+  profileUrl        String?             @map("profile_url")
+  lastSyncedAt      DateTime?           @map("last_synced_at")
+  connectedAt       DateTime?           @map("connected_at")
+  disconnectedAt    DateTime?           @map("disconnected_at")
+  displayName       String?             @map("display_name")
+  accountType       String?             @map("account_type")
+  profilePictureUrl String?             @map("profile_picture_url")
+  uploadsPlaylistId String?             @map("uploads_playlist_id")
+  scopes            String[]            @default([])
+  cohortCategory    String?             @map("cohort_category")
+  cohortTier        String?             @map("cohort_tier")
+  cohortLanguage    String?             @map("cohort_language")
+  lastSyncError     String?             @map("last_sync_error")
+  reauthNotifiedAt  DateTime?           @map("reauth_notified_at")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  creator       Creator           @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  token         OauthToken?
+  snapshots     ProfileSnapshot[]
+  mediaPosts    MediaPost[]
+  followerDaily FollowerDaily[]
+  trackedPosts  TrackedPost[]
+
+  @@unique([creatorId, platform])
+  @@unique([platform, externalId])
+  @@index([status])
+  @@map("social_accounts")
+}
+
+model OauthToken {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  socialAccountId  String    @unique @map("social_account_id") @db.Uuid
+  accessTokenEnc   String    @map("access_token_enc")
+  refreshTokenEnc  String?   @map("refresh_token_enc")
+  scopes           String[]  @default([])
+  expiresAt        DateTime? @map("expires_at")
+  refreshedAt      DateTime? @map("refreshed_at")
+  tokenType        String    @default("bearer") @map("token_type")
+  refreshAfter     DateTime? @map("refresh_after")
+  keyVersion       Int       @default(1) @map("key_version")
+  refreshFailCount Int       @default(0) @map("refresh_fail_count")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  socialAccount SocialAccount @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([refreshAfter])
+  @@map("oauth_tokens")
+}
+
+model ProfileSnapshot {
+  id                  String          @id @default(uuid(7)) @db.Uuid
+  socialAccountId     String          @map("social_account_id") @db.Uuid
+  creatorId           String          @map("creator_id") @db.Uuid
+  followers           Int
+  following           Int?
+  mediaCount          Int?            @map("media_count")
+  avgViews            Int?            @map("avg_views")
+  avgLikes            Int?            @map("avg_likes")
+  avgComments         Int?            @map("avg_comments")
+  engagementRate      Float?          @map("engagement_rate")
+  capturedAt          DateTime        @default(now()) @map("captured_at")
+  platform            SocialPlatform?
+  postsAnalyzed       Int             @default(0) @map("posts_analyzed")
+  avgReach            Int?            @map("avg_reach")
+  engagementRateReach Float?          @map("engagement_rate_reach")
+  accountInsights     Json            @default("{}") @map("account_insights")
+  demographics        Json            @default("{}")
+
+  socialAccount SocialAccount @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+  creator       Creator       @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@index([creatorId, capturedAt])
+  @@index([socialAccountId, capturedAt])
+  @@map("profile_snapshots")
+}
+
+model TrackedPost {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  applicationId   String?           @map("application_id") @db.Uuid
+  creatorId       String            @map("creator_id") @db.Uuid
+  campaignId      String?           @map("campaign_id") @db.Uuid
+  platform        SocialPlatform
+  url             String
+  shortcode       String?
+  externalMediaId String?           @map("external_media_id")
+  status          TrackedPostStatus @default(pending)
+  manual          Boolean           @default(false)
+  postedAt        DateTime?         @map("posted_at")
+  nextPollAt      DateTime?         @map("next_poll_at")
+  lastPolledAt    DateTime?         @map("last_polled_at")
+  matchedAt       DateTime?         @map("matched_at")
+  failureReason   String?           @map("failure_reason")
+  brandId         String?           @map("brand_id") @db.Uuid
+  socialAccountId String?           @map("social_account_id") @db.Uuid
+  videoId         String?           @map("video_id")
+  mediaType       String?           @map("media_type")
+  source          String            @default("oauth")
+  trackingStart   DateTime          @default(now()) @map("tracking_start")
+  trackUntil      DateTime?         @map("track_until")
+  firstMetricsAt  DateTime?         @map("first_metrics_at")
+  pollCount       Int               @default(0) @map("poll_count")
+  failCount       Int               @default(0) @map("fail_count")
+  resolveAttempts Int               @default(0) @map("resolve_attempts")
+  lockedUntil     DateTime?         @map("locked_until")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  socialAccount SocialAccount?       @relation(fields: [socialAccountId], references: [id], onDelete: SetNull)
+  application   Application?         @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  creator       Creator              @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  campaign      Campaign?            @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  snapshots     PostMetricSnapshot[]
+
+  @@unique([platform, externalMediaId])
+  @@index([status, nextPollAt])
+  @@index([campaignId])
+  @@index([applicationId])
+  @@map("tracked_posts")
+}
+
+model PostMetricSnapshot {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  trackedPostId     String   @map("tracked_post_id") @db.Uuid
+  views             Int      @default(0)
+  likes             Int      @default(0)
+  comments          Int      @default(0)
+  shares            Int?
+  saves             Int?
+  reach             Int?
+  engagementRate    Float    @default(0) @map("engagement_rate")
+  capturedAt        DateTime @default(now()) @map("captured_at")
+  totalInteractions Int?     @map("total_interactions")
+  watchTimeMinutes  Float?   @map("watch_time_minutes")
+  source            String   @default("oauth")
+  raw               Json     @default("{}")
+
+  trackedPost TrackedPost @relation(fields: [trackedPostId], references: [id], onDelete: Cascade)
+
+  @@index([trackedPostId, capturedAt])
+  @@index([capturedAt])
+  @@map("post_metric_snapshots")
+}
+
+model CampaignMetricsDaily {
+  campaignId String   @map("campaign_id") @db.Uuid
+  date       DateTime @db.Date
+  views      BigInt   @default(0)
+  likes      BigInt   @default(0)
+  comments   BigInt   @default(0)
+  shares     BigInt   @default(0)
+  saves      BigInt   @default(0)
+  reach      BigInt   @default(0)
+  engagement BigInt   @default(0)
+  posts      Int      @default(0)
+  spendPaise BigInt   @default(0) @map("spend_paise")
+  brandId    String?  @map("brand_id") @db.Uuid
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, date])
+  @@index([date])
+  @@index([brandId, date])
+  @@map("campaign_metrics_daily")
+}
+
+model TrustScore {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  creatorId      String    @map("creator_id") @db.Uuid
+  score          Int?
+  band           TrustBand
+  confidence     Float     @default(0)
+  components     Json      @default("[]")
+  caps           String[]  @default([])
+  version        String    @default("v1")
+  isOverride     Boolean   @default(false) @map("is_override")
+  overrideReason String?   @map("override_reason")
+  overriddenById String?   @map("overridden_by_id") @db.Uuid
+  computedAt     DateTime  @default(now()) @map("computed_at")
+  seq            Int       @default(1)
+  rawScore       Float?    @map("raw_score")
+  authenticity   Float?
+  reliability    Float?
+  freshness      Float     @default(1)
+  stale          Boolean   @default(false)
+  reasons        Json      @default("[]")
+  overrideId     String?   @map("override_id") @db.Uuid
+  dataAsOf       DateTime? @map("data_as_of")
+
+  creator Creator @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@unique([creatorId, seq])
+  @@index([creatorId, computedAt(sort: Desc)])
+  @@map("trust_scores")
+}
+
+model MediaPost {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  creatorId       String?        @map("creator_id") @db.Uuid
+  socialAccountId String?        @map("social_account_id") @db.Uuid
+  platform        SocialPlatform
+  externalId      String         @map("external_id")
+  ownerUsername   String?        @map("owner_username")
+  caption         String?
+  mediaType       String?        @map("media_type")
+  permalink       String?
+  postedAt        DateTime?      @map("posted_at")
+  views           Int            @default(0)
+  likes           Int            @default(0)
+  comments        Int            @default(0)
+  isSponsored     Boolean        @default(false) @map("is_sponsored")
+  capturedAt      DateTime       @default(now()) @map("captured_at")
+  shortcode       String?
+  reach           Int?
+  saves           Int?
+  shares          Int?
+  insightsAt      DateTime?      @map("insights_at")
+
+  creator        Creator?             @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  socialAccount  SocialAccount?       @relation(fields: [socialAccountId], references: [id], onDelete: SetNull)
+  hashtags       MediaHashtag[]
+  commentSamples MediaCommentSample[]
+
+  @@unique([platform, externalId])
+  @@index([creatorId, postedAt])
+  @@index([socialAccountId, postedAt])
+  @@map("media_posts")
+}
+
+model MediaHashtag {
+  mediaPostId String @map("media_post_id") @db.Uuid
+  tag         String
+
+  mediaPost MediaPost @relation(fields: [mediaPostId], references: [id], onDelete: Cascade)
+
+  @@id([mediaPostId, tag])
+  @@index([tag])
+  @@map("media_hashtags")
+}
+
+model HashtagQuery {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  igAccountId    String   @map("ig_account_id")
+  tag            String
+  hashtagId      String?  @map("hashtag_id")
+  queriedAt      DateTime @default(now()) @map("queried_at")
+  houseAccountId String?  @map("house_account_id") @db.Uuid
+  lastQueriedAt  DateTime @default(now()) @map("last_queried_at")
+  queryCount     Int      @default(1) @map("query_count")
+  requestedById  String?  @map("requested_by_id") @db.Uuid
+  summary        Json     @default("{}")
+
+  houseAccount HouseAccount? @relation(fields: [houseAccountId], references: [id], onDelete: SetNull)
+
+  @@index([igAccountId, queriedAt])
+  @@index([tag])
+  @@map("hashtag_queries")
+}
+
+model ApiUsage {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  provider   String
+  endpoint   String
+  accountRef String?  @map("account_ref")
+  units      Int      @default(1)
+  statusCode Int?     @map("status_code")
+  at         DateTime @default(now())
+
+  @@index([provider, at])
+  @@index([accountRef, at])
+  @@map("api_usage")
+}
+
+model FollowerDaily {
+  socialAccountId String         @map("social_account_id") @db.Uuid
+  date            DateTime       @db.Date
+  creatorId       String         @map("creator_id") @db.Uuid
+  platform        SocialPlatform
+  followers       Int
+  following       Int?
+  mediaCount      Int?           @map("media_count")
+  netNew          Int?           @map("net_new")
+  capturedAt      DateTime       @default(now()) @map("captured_at")
+
+  socialAccount SocialAccount @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+
+  @@id([socialAccountId, date])
+  @@index([creatorId, date])
+  @@map("follower_daily")
+}
+
+model MediaCommentSample {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  mediaPostId  String   @map("media_post_id") @db.Uuid
+  externalId   String   @map("external_id")
+  usernameHash String   @map("username_hash")
+  text         String
+  postedAt     DateTime @map("posted_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  mediaPost MediaPost @relation(fields: [mediaPostId], references: [id], onDelete: Cascade)
+
+  @@unique([mediaPostId, externalId])
+  @@map("media_comments_sample")
+}
+
+model HouseAccount {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  label          String
+  igUserId       String    @unique @map("ig_user_id")
+  username       String
+  accessTokenEnc String    @map("access_token_enc")
+  tokenExpiresAt DateTime? @map("token_expires_at")
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  queries HashtagQuery[]
+
+  @@map("house_accounts")
+}
+
+model ApiQuotaState {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  provider    String
+  scope       String
+  pausedUntil DateTime? @map("paused_until")
+  maxUsagePct Int?      @map("max_usage_pct")
+  reason      String?
+  lastHeader  Json      @default("{}") @map("last_header")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([provider, scope])
+  @@map("api_quota_state")
+}
+
+model TrustOverride {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  creatorId     String    @map("creator_id") @db.Uuid
+  score         Int
+  previousScore Int?      @map("previous_score")
+  reason        String
+  actorId       String    @map("actor_id") @db.Uuid
+  active        Boolean   @default(true)
+  expiresAt     DateTime? @map("expires_at")
+  revokedAt     DateTime? @map("revoked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([creatorId, active])
+  @@map("trust_overrides")
+}
+
+model TierBenchmark {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  platform   SocialPlatform
+  tier       String
+  metric     String
+  median     Float
+  p10        Float
+  p90        Float
+  p99        Float?
+  mad        Float
+  sampleSize Int            @default(0) @map("sample_size")
+  source     String         @default("seed")
+  computedAt DateTime       @default(now()) @map("computed_at")
+
+  @@unique([platform, tier, metric])
+  @@map("tier_benchmarks")
+}
+
+model MetaDeletionRequest {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  confirmationCode String    @unique @map("confirmation_code")
+  platformUserId   String    @map("platform_user_id")
+  status           String    @default("received")
+  accountsAffected Int       @default(0) @map("accounts_affected")
+  requestedAt      DateTime  @default(now()) @map("requested_at")
+  completedAt      DateTime? @map("completed_at")
+
+  @@map("meta_deletion_requests")
+}

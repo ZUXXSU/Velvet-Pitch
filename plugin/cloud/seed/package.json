@@ -1,0 +1,25 @@
+{
+  "name": "@velvet-plugin/cloud-seed",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.10.0",
+    "@azure/keyvault-keys": "^4.9.0",
+    "@azure/storage-blob": "^12.27.0",
+    "@google-cloud/kms": "^5.0.0",
+    "@google-cloud/storage": "^7.16.0",
+    "google-gax": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  }
+}

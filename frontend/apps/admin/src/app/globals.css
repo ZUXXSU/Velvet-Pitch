@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@velvet/config/tailwind/preset.css";
+
+@source "../../../../packages/ui/src";
+@source "../";

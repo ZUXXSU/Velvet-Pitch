@@ -1,0 +1,8 @@
+{
+  "invoices": [
+    {"id": "inv_2026_001", "creatorId": "c_04", "brand": "Kaya Cosmetics", "campaignId": "cmp_01", "issuedAt": "2026-07-30", "amount": 38000, "gst": 6840, "total": 44840, "status": "paid", "pdf": "invoice_2026_001.pdf"},
+    {"id": "inv_2026_002", "creatorId": "c_04", "brand": "Little Sprout", "campaignId": null, "issuedAt": "2026-08-05", "amount": 12000, "gst": 2160, "total": 14160, "status": "paid", "pdf": "invoice_2026_002.pdf"},
+    {"id": "inv_2026_003", "creatorId": "c_04", "brand": "Zephyr Tech", "campaignId": "cmp_06", "issuedAt": "2026-08-18", "amount": 45000, "gst": 8100, "total": 53100, "status": "pending", "pdf": "invoice_2026_003.pdf"},
+    {"id": "inv_2026_004", "creatorId": "c_04", "brand": "PulseFit", "campaignId": null, "issuedAt": "2026-08-25", "amount": 22000, "gst": 3960, "total": 25960, "status": "draft", "pdf": "invoice_2026_004.pdf"}
+  ]
+}
