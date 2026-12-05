@@ -79,7 +79,7 @@
     "exceljs": "4.4.0",
     "fastify": "^5.4.0",
     "handlebars": "^4.7.8",
-    "ioredis": "^5.7.0",
+    "ioredis": "^6.1.0",
     "ipaddr.js": "^2.2.0",
     "jose": "^6.0.12",
     "nestjs-pino": "^4.4.0",
