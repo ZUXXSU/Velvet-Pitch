@@ -71,7 +71,7 @@
     "@opentelemetry/semantic-conventions": "^1.36.0",
     "@prisma/adapter-pg": "^7.0.0",
     "@prisma/client": "^7.0.0",
-    "@sentry/node": "^10.5.0",
+    "@sentry/node": "^11.23.0",
     "@simplewebauthn/server": "^13.1.2",
     "argon2": "^0.44.0",
     "bullmq": "^6.0.0",
