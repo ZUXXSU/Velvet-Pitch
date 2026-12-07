@@ -96,7 +96,7 @@
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "@nestjs/testing": "^12.5.0",
+    "@nestjs/testing": "^12.6.3",
     "@swc-node/register": "^1.10.10",
     "@swc/core": "^1.13.0",
     "@testcontainers/postgresql": "^11.5.0",
