@@ -18,7 +18,7 @@ RUN pnpm --filter @velvet/backend deploy --prod --legacy /prod/backend \
  && cp backend/prisma.config.ts /prod/backend/prisma.config.ts \
  && if [ -d backend/templates ]; then cp -R backend/templates /prod/backend/templates; fi
 
-FROM mcr.microsoft.com/playwright:v1.65.0-noble AS runtime
+FROM mcr.microsoft.com/playwright:v1.66.0-noble AS runtime
 ENV NODE_ENV=production PLAYWRIGHT_BROWSERS_PATH=/ms-playwright TEMPLATES_DIR=/app/templates
 RUN apt-get update && apt-get install -y --no-install-recommends tini fonts-noto-extra fonts-noto-core fonts-noto-ui-core fonts-noto-color-emoji && rm -rf /var/lib/apt/lists/* \
  && groupadd --system --gid 10001 velvet && useradd --system --uid 10001 --gid velvet --home /app velvet
